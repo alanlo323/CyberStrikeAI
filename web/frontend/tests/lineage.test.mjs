@@ -6,11 +6,12 @@ import { installDomMutationSafety } from '../src/lib/dom-safety.js';
 import { foldDagRecords, groupDagRecords, layoutDag } from '../src/pages/graph/dagLayout.js';
 import { buildGraphSvg, cleanXmlText, wrapCardLines } from '../src/pages/graph/graphExport.js';
 import { makeLineage, readLineage } from '../src/pages/graph/lineage.js';
+import { LOCALES, usesHanScript } from './locales.mjs';
 
 test('graph labels and controls have translations without falling back to another locale', () => {
     const load = locale => JSON.parse(readFileSync(new URL(`../../static/i18n/${locale}.json`, import.meta.url), 'utf8'));
     const reference = load('en-US');
-    for (const locale of ['zh-CN', 'en-US', 'ru-RU', 'ar-SA']) {
+    for (const locale of LOCALES) {
         const { deepAssessments: d, graph } = load(locale);
         for (const [labels, expected] of [
             [d.graphKinds, KIND_LABEL], [d.graphStates, STATE_LABEL], [d.states, STATUS_LABEL],
@@ -21,7 +22,7 @@ test('graph labels and controls have translations without falling back to anothe
                 if (typeof value !== 'string') continue;
                 const label = labels[key];
                 assert.ok(label?.trim(), `${locale} missing ${key}`);
-                if (locale !== 'zh-CN') assert.doesNotMatch(label, /\p{Script=Han}/u);
+                if (!usesHanScript(locale)) assert.doesNotMatch(label, /\p{Script=Han}/u);
                 const vars = text => (text.match(/\{\{\w+\}\}/g) || []).sort();
                 assert.deepEqual(vars(label), vars(value), `${locale} placeholders for ${key}`);
             }

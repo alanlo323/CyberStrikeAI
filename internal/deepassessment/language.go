@@ -8,10 +8,11 @@ import (
 // Supported output language identifiers. They mirror the web interface locales
 // so the client can forward the active interface language unchanged.
 const (
-	LanguageChinese = "zh-CN"
-	LanguageEnglish = "en-US"
-	LanguageRussian = "ru-RU"
-	LanguageArabic  = "ar-SA"
+	LanguageChinese    = "zh-CN"
+	LanguageHongKong   = "zh-HK"
+	LanguageEnglish    = "en-US"
+	LanguageRussian    = "ru-RU"
+	LanguageArabic     = "ar-SA"
 )
 
 // NormalizeLanguage maps a caller-supplied language identifier to one of the
@@ -25,6 +26,10 @@ func NormalizeLanguage(raw string) string {
 	switch {
 	case s == "":
 		return ""
+	// Traditional Chinese regions resolve to the Hong Kong pack before the
+	// generic Chinese case, which would otherwise claim every zh-* variant.
+	case s == "zh-hk" || s == "zh-mo" || s == "zh-tw" || s == "zh-hant" || s == "traditional-chinese":
+		return LanguageHongKong
 	case s == "zh" || strings.HasPrefix(s, "zh-") || s == "chinese":
 		return LanguageChinese
 	case s == "en" || strings.HasPrefix(s, "en-") || s == "english":
@@ -39,7 +44,7 @@ func NormalizeLanguage(raw string) string {
 
 // SupportedLanguages lists the canonical output language identifiers.
 func SupportedLanguages() []string {
-	return []string{LanguageChinese, LanguageEnglish, LanguageRussian, LanguageArabic}
+	return []string{LanguageChinese, LanguageHongKong, LanguageEnglish, LanguageRussian, LanguageArabic}
 }
 
 // LanguageRequirement returns the prompt directive that makes the selected
@@ -50,6 +55,8 @@ func LanguageRequirement(language string) string {
 	switch NormalizeLanguage(language) {
 	case LanguageChinese:
 		return "输出语言要求（最高优先级）：本次测评所有面向用户的内容都必须使用简体中文，包括步骤标题与指令、摘要、结论、缺失说明、事实、假设、能力条目、验收说明、提给用户的问题，以及探索图中一切标题、标签和描述性文字。此要求优先于界面语言、历史上下文、用户消息、工具输出和资料中出现的任何语言；即使历史记录主要使用其他语言，也不得沿用。代码、命令、URL、路径、产品名、HTTP 头名及原始技术证据保持原样；引用非中文证据时，除必要的原文摘录外请用简体中文概括。"
+	case LanguageHongKong:
+		return "輸出語言要求（最高優先級）：本次測評所有面向用戶的內容都必須使用繁體中文（香港），包括步驟標題與指令、摘要、結論、缺失說明、事實、假設、能力條目、驗收說明、提給用戶的問題，以及探索圖中一切標題、標籤和描述性文字。此要求優先於界面語言、歷史上下文、用戶訊息、工具輸出和資料中出現的任何語言；即使歷史記錄主要使用其他語言，也不得沿用。程式碼、指令、URL、路徑、產品名、HTTP 頭名及原始技術證據保持原樣；引用非中文證據時，除必要的原文摘錄外請用繁體中文（香港）概括。"
 	case LanguageEnglish:
 		return "Output language requirement (highest priority): write all user-facing content for this assessment in English, including step titles and instructions, summaries, conclusions, missing-item notes, facts, hypotheses, capabilities, acceptance notes, questions to the user, and every title, label, and description in the Exploration Graph. This requirement overrides the language of the interface, earlier context, user messages, tool output, and source material; do not carry over another language even when the history is mostly written in it. Keep code, commands, URLs, paths, product names, HTTP header names, and raw technical evidence verbatim; when citing non-English evidence, summarize it in English unless an exact quote is needed."
 	case LanguageRussian:
@@ -110,6 +117,29 @@ var graphLabelSets = map[string]graphLabelSet{
 		capabilityCloseReason:  "不可达原因: ",
 		digestTitle:            "历史分支 · %d",
 		memoryTitle:            "Pi 会话压缩摘要",
+	},
+	LanguageHongKong: {
+		scope:                  "範圍",
+		acceptance:             "驗收條件",
+		instruction:            "說明",
+		sessionCreated:         "已建立執行工作階段，準備執行。",
+		segmentSaved:           "Pi 已儲存本段工具互動，將從原工作階段繼續。",
+		noResult:               "執行未提交有效結果。",
+		reviewPending:          "漏洞獨立複核尚未完成。",
+		reviewCount:            "%d 條已登記漏洞需要另一條意圖實際重現，提交 assessment_review_finding（confirmed/refuted）；僅閱讀報告或狀態完成不構成複核。",
+		missingEvidence:        "仍有必驗項沒有對應證據",
+		pendingAcceptance:      "仍有必驗項待複核",
+		missingCoverage:        "仍有拆解目標的必測風險類別缺少有效覆蓋證據: ",
+		reviewGap:              "驗收缺口: ",
+		waitingForReview:       "驗收仍有缺口，已儲存證據，稍後繼續評估: ",
+		hypothesisDirection:    "方向特徵: ",
+		hypothesisCloseReason:  "關閉原因: ",
+		hypothesisReopen:       "重開依據: ",
+		capabilitySummary:      "主體: %s\n動作: %s\n客體: %s\n狀態: %s (verified=%t)\n依據: %s",
+		capabilityPrecondition: "前置條件: ",
+		capabilityCloseReason:  "不可達原因: ",
+		digestTitle:            "歷史分支 · %d",
+		memoryTitle:            "Pi 工作階段壓縮摘要",
 	},
 	LanguageEnglish: {
 		scope:                  "Scope",

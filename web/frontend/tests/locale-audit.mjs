@@ -8,7 +8,7 @@ import jsx from 'acorn-jsx';
 
 const parser = Parser.extend(jsx());
 const src = new URL('../src/', import.meta.url);
-const languages = ['zh-CN', 'en-US', 'ru-RU', 'ar-SA'];
+const languages = ['zh-CN', 'zh-HK', 'en-US', 'ru-RU', 'ar-SA'];
 const catalogs = languages.map(language =>
     JSON.parse(readFileSync(new URL(`../../static/i18n/${language}.json`, import.meta.url), 'utf8')));
 const attributeNames = new Set(['title', 'placeholder', 'aria-label', 'alt', 'description', 'label', 'okText', 'cancelText', 'header']);

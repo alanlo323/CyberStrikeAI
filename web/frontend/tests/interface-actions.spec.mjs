@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { test, expect, UI_PERMISSIONS, visit, screenshot, PROJECT, FACT } from './fixtures.mjs';
+import { LOCALES, usesHanScript } from './locales.mjs';
 import { createTranslator } from '../src/lib/messages.js';
 
 // Use the rendered UI, and verify the effect on fixture data or the read request.
@@ -22,7 +23,7 @@ async function expectLocalUI(root, lang) {
             .flatMap(node => ['placeholder', 'title', 'aria-label'].map(key => node.getAttribute(key)))
     ].join('\n'));
     expect(copy).not.toMatch(/\{\{\s*\w+\s*\}\}/);
-    if (lang !== 'zh-CN') expect(copy).not.toMatch(/\p{Script=Han}/u);
+    if (!usesHanScript(lang)) expect(copy).not.toMatch(/\p{Script=Han}/u);
 }
 
 const keyword = 'sample-42';
@@ -38,7 +39,7 @@ const searchPages = [
     ['knowledge-retrieval-logs', '/api/knowledge/retrieval-logs', 'conversationId', 'retrievalLogs.filterByConversation']
 ];
 
-for (const lang of ['zh-CN', 'en-US', 'ru-RU', 'ar-SA']) {
+for (const lang of LOCALES) {
     const catalog = JSON.parse(readFileSync(new URL(`../../static/i18n/${lang}.json`, import.meta.url), 'utf8'));
     const t = createTranslator(catalog);
     test.describe(`UI actions ${lang}`, () => {

@@ -21,15 +21,16 @@
                 document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
             } catch (error) { /* keep the default theme */ }
             try {
-                var supported = ['zh-CN', 'en-US', 'ru-RU', 'ar-SA'];
+                var supported = ['zh-CN', 'zh-HK', 'en-US', 'ru-RU', 'ar-SA'];
                 var lang = readPreference('csai_lang');
                 if (!lang || supported.indexOf(lang) === -1) {
                     var nav = String(navigator.language || '').toLowerCase();
-                    lang = nav.indexOf('zh') === 0 ? 'zh-CN'
+                    lang = (nav.indexOf('zh-hk') === 0 || nav.indexOf('zh-mo') === 0 || nav.indexOf('zh-tw') === 0 || nav.indexOf('zh-hant') === 0) ? 'zh-HK'
+                        : nav.indexOf('zh') === 0 ? 'zh-CN'
                         : nav.indexOf('ru') === 0 ? 'ru-RU'
                         : nav.indexOf('ar') === 0 ? 'ar-SA'
                         : nav.indexOf('en') === 0 ? 'en-US'
-                        : 'zh-CN';
+                        : 'zh-HK';
                 }
                 document.documentElement.lang = lang;
                 document.documentElement.dir = lang === 'ar-SA' ? 'rtl' : 'ltr';

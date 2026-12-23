@@ -229,6 +229,7 @@ func TestDeepAssessmentReportLanguage(t *testing.T) {
 	for _, tc := range []struct{ query, heading string }{
 		{"", "## Objective"}, {"?lang=unsupported", "## Objective"}, {"?lang=en-GB", "## Objective"},
 		{"?lang=ru-RU", "## Цель"}, {"?lang=ar-SA", "## الهدف"}, {"?lang=zh-CN", "## 目标"},
+		{"?lang=zh-HK", "## 目標"}, {"?lang=zh-TW", "## 目標"},
 	} {
 		body := report(tc.query)
 		for _, want := range []string{tc.heading + "\n" + task.Objective, note, "tab=overview", "step_id=step1", "Original"} {
@@ -236,7 +237,7 @@ func TestDeepAssessmentReportLanguage(t *testing.T) {
 				t.Fatalf("%s missing %q in %s", tc.query, want, body)
 			}
 		}
-		if strings.Contains(body, "%!") || (tc.query != "?lang=zh-CN" && han.MatchString(strings.ReplaceAll(body, note, ""))) {
+		if strings.Contains(body, "%!") || (tc.query != "?lang=zh-CN" && tc.query != "?lang=zh-HK" && tc.query != "?lang=zh-TW" && han.MatchString(strings.ReplaceAll(body, note, ""))) {
 			t.Errorf("%s unexpected report text: %s", tc.query, body)
 		}
 	}
@@ -246,6 +247,9 @@ func TestDeepAssessmentReportTemplates(t *testing.T) {
 	base := reflect.ValueOf(assessmentReportLocales[deepassessment.LanguageChinese]).Elem()
 	placeholder := regexp.MustCompile(`%[a-zA-Z%]`)
 	han := regexp.MustCompile(`\p{Han}`)
+	// Both Chinese packs are written in Han characters; the other locales must
+	// not leak any, which is what catches an untranslated template.
+	chinese := map[string]bool{deepassessment.LanguageChinese: true, deepassessment.LanguageHongKong: true}
 	for _, lang := range deepassessment.SupportedLanguages() {
 		if assessmentReportLocales[lang] == nil {
 			t.Fatalf("missing %s report templates", lang)
@@ -254,7 +258,7 @@ func TestDeepAssessmentReportTemplates(t *testing.T) {
 		for i := 0; i < base.NumField(); i++ {
 			key := base.Type().Field(i).Name
 			text := labels.Field(i).String()
-			if strings.TrimSpace(text) == "" || (lang != deepassessment.LanguageChinese && han.MatchString(text)) {
+			if strings.TrimSpace(text) == "" || (!chinese[lang] && han.MatchString(text)) {
 				t.Errorf("%s: invalid %s template: %q", lang, key, text)
 			}
 			want := placeholder.FindAllString(base.Field(i).String(), -1)

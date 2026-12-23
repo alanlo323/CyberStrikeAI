@@ -1,5 +1,6 @@
 import { test as base, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { LOCALES } from './locales.mjs';
 
 export { expect };
 export const ORIGIN = 'http://127.0.0.1:5199';
@@ -19,7 +20,7 @@ export const UI_PERMISSIONS = [
     'assessments:write', 'project:write', 'vulnerability:write'
 ];
 
-const translations = new Map(['zh-CN', 'en-US', 'ru-RU', 'ar-SA'].map(lang => [
+const translations = new Map(LOCALES.map(lang => [
     lang, JSON.parse(readFileSync(new URL(`../../static/i18n/${lang}.json`, import.meta.url), 'utf8'))
 ]));
 // Use the real dictionaries, not stubbed translations that hide localization changes.

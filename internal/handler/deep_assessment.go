@@ -190,7 +190,7 @@ func (h *AgentHandler) CreateDeepAssessment(c *gin.Context) {
 	}
 	language := deepassessment.NormalizeLanguage(req.Language)
 	if strings.TrimSpace(req.Language) != "" && language == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "不支持的输出语言（可选：zh-CN、en-US、ru-RU、ar-SA）"})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "不支持的输出语言（可选：zh-CN、zh-HK、en-US、ru-RU、ar-SA）"})
 		return
 	}
 	if req.Concurrency == 0 {

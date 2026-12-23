@@ -223,7 +223,7 @@ func (t *Task) Validate() error {
 	if t.Language != "" {
 		normalized := NormalizeLanguage(t.Language)
 		if normalized == "" {
-			return fmt.Errorf("invalid language (must be zh-CN, en-US, ru-RU, or ar-SA)")
+			return fmt.Errorf("invalid language (must be zh-CN, zh-HK, en-US, ru-RU, or ar-SA)")
 		}
 		t.Language = normalized
 	}

@@ -23,6 +23,11 @@ func TestNormalizeLanguage(t *testing.T) {
 		"ar-SA":     LanguageArabic,
 		"ar":        LanguageArabic,
 		" arabic ":  LanguageArabic,
+		"zh-HK":     LanguageHongKong,
+		"zh_hk":     LanguageHongKong,
+		"zh-MO":     LanguageHongKong,
+		"zh-TW":     LanguageHongKong,
+		"zh-Hant":   LanguageHongKong,
 		"fr-FR":     "",
 		"en-US-x":   LanguageEnglish,
 		"not-a-loc": "",
@@ -32,17 +37,18 @@ func TestNormalizeLanguage(t *testing.T) {
 			t.Errorf("NormalizeLanguage(%q) = %q, want %q", raw, got, want)
 		}
 	}
-	if got := SupportedLanguages(); len(got) != 4 {
+	if got := SupportedLanguages(); len(got) != 5 {
 		t.Fatalf("SupportedLanguages() = %v", got)
 	}
 }
 
 func TestLanguageRequirementCoversEverySupportedLanguage(t *testing.T) {
 	markers := map[string]string{
-		LanguageChinese: "输出语言要求",
-		LanguageEnglish: "Output language requirement",
-		LanguageRussian: "Требование к языку вывода",
-		LanguageArabic:  "متطلب لغة المخرجات",
+		LanguageChinese:  "输出语言要求",
+		LanguageHongKong: "輸出語言要求",
+		LanguageEnglish:  "Output language requirement",
+		LanguageRussian:  "Требование к языку вывода",
+		LanguageArabic:   "متطلب لغة المخرجات",
 	}
 	for _, lang := range SupportedLanguages() {
 		req := LanguageRequirement(lang)
@@ -250,7 +256,7 @@ func TestGraphLanguageKeepsOriginalText(t *testing.T) {
 	s, task := fixture(t)
 	const original = "原始内容 — example"
 	for lang, want := range map[string]string{
-		LanguageChinese: "范围", LanguageEnglish: "Scope", LanguageRussian: "Область", LanguageArabic: "النطاق",
+		LanguageChinese: "范围", LanguageHongKong: "範圍", LanguageEnglish: "Scope", LanguageRussian: "Область", LanguageArabic: "النطاق",
 	} {
 		if err := s.Change(task.ID, "", "runtime_config", "", func(v *Task) error {
 			v.Language, v.Scope = lang, original
@@ -284,11 +290,12 @@ func TestGraphLanguageAcceptanceMessage(t *testing.T) {
 
 func TestSessionNoticesFollowLanguage(t *testing.T) {
 	for lang, want := range map[string][2]string{
-		"":              {"已创建执行会话", "Pi 已保存"},
-		LanguageChinese: {"已创建执行会话", "Pi 已保存"},
-		LanguageEnglish: {"Session created", "Pi saved"},
-		LanguageRussian: {"Сеанс создан", "Pi сохранил"},
-		LanguageArabic:  {"أُنشئت الجلسة", "حفظ Pi"},
+		"":               {"已创建执行会话", "Pi 已保存"},
+		LanguageChinese:  {"已创建执行会话", "Pi 已保存"},
+		LanguageHongKong: {"已建立執行工作階段", "Pi 已儲存"},
+		LanguageEnglish:  {"Session created", "Pi saved"},
+		LanguageRussian:  {"Сеанс создан", "Pi сохранил"},
+		LanguageArabic:   {"أُنشئت الجلسة", "حفظ Pi"},
 	} {
 		task := Task{Language: lang}
 		if !strings.HasPrefix(task.SessionCreatedText(), want[0]) || !strings.HasPrefix(task.SegmentSavedText(), want[1]) {

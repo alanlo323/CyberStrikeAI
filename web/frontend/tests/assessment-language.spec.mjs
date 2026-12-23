@@ -1,4 +1,5 @@
 import { ASSESSMENT, expect, ready, test } from './fixtures.mjs';
+import { usesHanScript } from './locales.mjs';
 
 const path = '/api/deep-assessments/' + ASSESSMENT.id;
 const route = '/static/app/#/deep-assessments?id=' + ASSESSMENT.id + '&tab=graph';
@@ -24,6 +25,7 @@ async function openExample(page, mockApi, lang) {
 
 for (const [lang, kind, state] of [
     ['zh-CN', '目标', '处理中'],
+    ['zh-HK', '目標', '處理中'],
     ['en-US', 'Goal', 'Running'],
     ['ru-RU', 'Цель', 'Выполняется'],
     ['ar-SA', 'هدف', 'قيد التنفيذ']
@@ -31,7 +33,7 @@ for (const [lang, kind, state] of [
     test('graph node details use the interface locale ' + lang, async ({ page, mockApi }) => {
         await openExample(page, mockApi, lang);
         await expect(page.locator('.assessment-node-head .semi-tag')).toHaveText([kind, state]);
-        if (lang !== 'zh-CN') {
+        if (!usesHanScript(lang)) {
             await expect(page.locator('.lineage-reader')).not.toContainText(/\p{Script=Han}/u);
             await expect(page.locator('.assessment-node-panel')).not.toContainText(/\p{Script=Han}/u);
         }

@@ -20,7 +20,9 @@ function firstPaint(language, getItem, dark = false) {
 test('blocked storage preserves browser language, text direction and system theme', () => {
     for (const [nav, lang] of [
         ['ar-EG', 'ar-SA'], ['ru', 'ru-RU'], ['en-GB', 'en-US'],
-        ['zh-TW', 'zh-CN'], ['fr-FR', 'zh-CN'],
+        // Traditional Chinese regions resolve to the Hong Kong pack.
+        ['zh-TW', 'zh-HK'], ['zh-HK', 'zh-HK'], ['zh-MO', 'zh-HK'], ['zh-Hant', 'zh-HK'],
+        ['zh-CN', 'zh-CN'], ['fr-FR', 'zh-HK'],
     ]) {
         const root = firstPaint(nav, () => { throw new Error('blocked'); }, true);
         assert.equal(root.lang, lang, nav);
@@ -48,7 +50,7 @@ test('saved language and theme survive independent storage errors', () => {
 });
 
 test('only supported language preferences override the browser language', () => {
-    for (const lang of ['en-US', 'zh-CN', 'ru-RU', 'ar-SA', 'unknown', null]) {
+    for (const lang of ['en-US', 'zh-CN', 'zh-HK', 'ru-RU', 'ar-SA', 'unknown', null]) {
         const root = firstPaint('ar-EG', key => key === 'csai_lang' ? lang : 'dark');
         const expected = !lang || lang === 'unknown' ? 'ar-SA' : lang;
         assert.equal(root.lang, expected);

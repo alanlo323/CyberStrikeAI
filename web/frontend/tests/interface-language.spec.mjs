@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { ASSESSMENT, expect, ready, test, UI_PERMISSIONS, visit } from './fixtures.mjs';
+import { LOCALES, usesHanScript } from './locales.mjs';
 
-const locales = ['zh-CN', 'en-US', 'ru-RU', 'ar-SA'];
+const locales = LOCALES;
 const catalog = lang => JSON.parse(readFileSync(new URL(`../../static/i18n/${lang}.json`, import.meta.url), 'utf8'));
 
 async function checkCopy(container, lang) {
-    if (lang === 'zh-CN') return;
+    if (usesHanScript(lang)) return;
     // Only check UI populated with language-neutral fixtures. User content is never translated.
     const text = await container.innerText();
     const placeholders = await container.locator('[placeholder]').evaluateAll(nodes => nodes.map(node => node.placeholder));
@@ -255,7 +256,7 @@ for (const lang of locales) {
                 await expect(main.locator('.cs-error-banner')).toHaveCount(0);
                 const heading = main.locator('.cs-page-title, .chat-header-title');
                 await expect(heading).not.toHaveText('');
-                if (lang !== 'zh-CN' && id !== 'chat') await expect(heading).not.toContainText(/\p{Script=Han}/u);
+                if (!usesHanScript(lang) && id !== 'chat') await expect(heading).not.toContainText(/\p{Script=Han}/u);
                 if (['knowledge-management', 'chat-files', 'settings'].includes(id)) await checkCopy(main, lang);
                 expect(mockApi.writes()).toEqual([]);
             });

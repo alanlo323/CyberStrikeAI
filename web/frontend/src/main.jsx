@@ -8,6 +8,7 @@ import { createRoot } from 'react-dom/client';
 import { HashRouter } from 'react-router-dom';
 import { ConfigProvider } from '@douyinfe/semi-ui';
 import zhCN from '@douyinfe/semi-ui/lib/es/locale/source/zh_CN';
+import zhTW from '@douyinfe/semi-ui/lib/es/locale/source/zh_TW';
 import enUS from '@douyinfe/semi-ui/lib/es/locale/source/en_US';
 import ruRU from '@douyinfe/semi-ui/lib/es/locale/source/ru_RU';
 import arSA from '@douyinfe/semi-ui/lib/es/locale/source/ar';
@@ -17,7 +18,9 @@ import { I18nProvider, useI18n } from './lib/i18n';
 import { ThemeProvider } from './lib/theme';
 import './styles/app.css';
 
-const SEMI_LOCALES = { 'zh-CN': zhCN, 'en-US': enUS, 'ru-RU': ruRU, 'ar-SA': arSA };
+// Semi ships no Hong Kong pack. Traditional Chinese (zh_TW) is the closest
+// component locale for zh-HK: same script, same date and picker conventions.
+const SEMI_LOCALES = { 'zh-CN': zhCN, 'zh-HK': zhTW, 'en-US': enUS, 'ru-RU': ruRU, 'ar-SA': arSA };
 
 function Shell() {
     const { lang } = useI18n();

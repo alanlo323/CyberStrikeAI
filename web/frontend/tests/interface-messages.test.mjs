@@ -6,7 +6,7 @@ import { activateLocale, createTranslator, currentLanguage, translate } from '..
 import { formatDate, formatDateTime, formatNumber, formatTime } from '../src/lib/format.js';
 import { parseYaml, YamlError } from '../src/pages/settings/lib/yaml.js';
 
-const languages = ['zh-CN', 'en-US', 'ru-RU', 'ar-SA'];
+const languages = ['zh-CN', 'zh-HK', 'en-US', 'ru-RU', 'ar-SA'];
 const catalogs = languages.map(lang =>
     JSON.parse(readFileSync(new URL(`../../static/i18n/${lang}.json`, import.meta.url), 'utf8'))
 );
@@ -79,10 +79,13 @@ test('all language catalogs expose the same keys and string leaves', () => {
     }
 });
 
-test('non-Chinese language packs only use Chinese characters for the language name', () => {
-    for (const catalog of catalogs.slice(1)) {
+test('non-Chinese language packs only use Chinese characters for language names', () => {
+    // Each language name is written in its own script, so the two Chinese
+    // labels are the only Han text allowed outside the Chinese packs.
+    const languageNames = new Set(['lang.zhCN', 'lang.zhHK']);
+    for (const catalog of catalogs.filter((_, index) => languages[index] !== 'zh-CN' && languages[index] !== 'zh-HK')) {
         for (const [key, text] of messages(catalog)) {
-            if (key !== 'lang.zhCN') assert.doesNotMatch(text, /\p{Script=Han}/u, key);
+            if (!languageNames.has(key)) assert.doesNotMatch(text, /\p{Script=Han}/u, key);
         }
     }
 });
