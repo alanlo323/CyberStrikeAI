@@ -131,6 +131,8 @@ VOCABULARY = {
     "文件": "檔案",
     "配置": "設定",
     "設置": "設定",
+    # Hong Kong Microsoft style uses 用戶名稱, not the mainland 用戶名.
+    "用戶名": "用戶名稱",
 }
 
 # Mainland vocabulary that must never survive into the Hong Kong pack. Checked
@@ -165,9 +167,11 @@ def convert_text(text, converter, vocabulary):
 
     protected = PLACEHOLDER.sub(protect, text)
     converted = converter.convert(protected)
-    for word, replacement in vocabulary:
-        converted = converted.replace(word, replacement)
+    # Character forms first so vocabulary keys can be written in the final
+    # Hong Kong form (e.g. 戶 rather than the 户 that s2hk leaves behind).
     for word, replacement in CHARACTER_FORMS.items():
+        converted = converted.replace(word, replacement)
+    for word, replacement in vocabulary:
         converted = converted.replace(word, replacement)
     return re.sub(r"\x00(\d+)\x00", lambda m: tokens[int(m.group(1))], converted)
 
