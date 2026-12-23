@@ -14,6 +14,7 @@ import {
 } from '../../components/ui';
 import { formatDateTime } from '../../lib/format';
 import { agentProfileOptions, useAgentProfiles } from '../../lib/agent-profiles';
+import { agentProfileDisplayName } from '../../lib/agent-profile-labels';
 import { isDefaultRole, roleDisplayName } from '../../lib/roles';
 import {
     durationText, errorProp, errText, taskStatusView, agentModeLabel, queueStats, queueStatusView,
@@ -455,7 +456,10 @@ export default function QueueDetailDrawer({ queueId, visible, canWrite, canDelet
                             { label: t('tasks.createdTimeLabel', null, '创建时间'), value: formatDateTime(queue.createdAt) },
                             { label: t('batchImportModal.agentMode', null, '代理模式'), value: agentModeLabel(queue.agentMode, t) },
                             queue.agentProfile
-                                ? { label: t('agentProfiles.label', null, '编排配置'), value: (agentProfiles.profiles.find(item => item.id === queue.agentProfile)?.name) || queue.agentProfile }
+                                ? {
+                                    label: t('agentProfiles.label', null, '编排配置'),
+                                    value: agentProfileDisplayName(t, agentProfiles.profiles.find(item => item.id === queue.agentProfile)) || queue.agentProfile
+                                }
                                 : null,
                             { label: t('batchQueueDetailModal.role', null, '角色'), value: queue.role && !isDefaultRole({ name: queue.role }) ? (roleDisplayName(t, { name: queue.role }) || queue.role) : t('batchImportModal.defaultRole', null, '默认') },
                             { label: t('tasks.projectLabel', null, '项目'), value: queue.projectId || '—' },

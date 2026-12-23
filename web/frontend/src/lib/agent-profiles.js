@@ -2,6 +2,7 @@
 import { api } from './http';
 import { useAuth } from './auth';
 import { useResource } from '../components/hooks';
+import { agentProfileDisplayName } from './agent-profile-labels';
 
 export function useAgentProfiles() {
     const { hasPermission } = useAuth();
@@ -26,7 +27,7 @@ export function agentProfileOptions(profiles, t, { currentId = '', mode = '' } =
         { value: '', label: t('agentProfiles.default', null, '默认编排器') },
         ...list.map(item => ({
             value: item.id,
-            label: `${item.name || item.id} · ${agentProfileModeLabel(item.mode, t)}${item.is_default ? ` · ${t('agentsPage.catalog.defaultTag', null, '默认')}` : ''}`
+            label: `${agentProfileDisplayName(t, item) || item.id} · ${agentProfileModeLabel(item.mode, t)}${item.is_default ? ` · ${t('agentsPage.catalog.defaultTag', null, '默认')}` : ''}`
         }))
     ];
     if (currentId && !options.some(option => option.value === currentId)) {

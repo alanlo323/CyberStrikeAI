@@ -9049,6 +9049,42 @@
     "missing": "{{id}} (unavailable)",
     "projectDefault": "Default orchestration profile",
     "projectDefaultHint": "Used by multi-agent chats and batch tasks in this project when they don’t choose a profile.",
-    "queueHint": "Tasks in this queue run with this orchestrator and delegate only to its allowed subagents."
+    "queueHint": "Tasks in this queue run with this orchestrator and delegate only to its allowed subagents.",
+    "builtinNames": {
+      "attackSurfaceEnumeration": "Attack Surface Enumeration",
+      "cleanupRollback": "Cleanup and Rollback",
+      "engagementPlanning": "Engagement Planning",
+      "impactExfiltration": "Impact and Exfiltration Proof",
+      "intelCollection": "Intelligence Collection",
+      "lateralMovement": "Lateral Movement",
+      "opsecEvasion": "OPSEC and Noise Minimization",
+      "planExecute": "Plan-Execute Orchestrator",
+      "supervisor": "Supervisor Orchestrator",
+      "deep": "Coordinating Orchestrator",
+      "penetration": "Penetration Testing",
+      "persistenceMaintenance": "Persistence and Access Maintenance",
+      "privilegeEscalation": "Privilege Escalation",
+      "recon": "Reconnaissance",
+      "reportingRemediation": "Reporting and Remediation",
+      "vulnerabilityTriage": "Vulnerability Triage"
+    },
+    "builtinDescriptions": {
+      "attackSurfaceEnumeration": "Turns reconnaissance and intelligence input into a structured attack-surface map with validation priorities, covering services, technology stacks, dependencies and candidate entry points. Requires the orchestrator to supply the full target and scope.",
+      "cleanupRollback": "Designs the cleanup and rollback verification checklist for an authorized test so residue stays minimal and every change is auditable. Requires the full target and change context.",
+      "engagementPlanning": "Defines scope, rules of engagement and success criteria, then produces an iterative test blueprint and evidence checklist without performing intrusion. Requires the full target and constraints.",
+      "impactExfiltration": "Designs the least-impact way to demonstrate business impact and data reachability, emphasizing redaction, minimal data exposure and rollback. Requires the full target and scope.",
+      "intelCollection": "Collects open-source intelligence, asset fingerprints, leak leads, directory and endpoint discovery, and third-party exposure. Suited to broad intelligence gathering within an authorized scope.",
+      "lateralMovement": "After an initial foothold, covers internal discovery, credential and session use, lateral movement and access maintenance in authorized lab or engagement environments. Requires the full target and network ranges.",
+      "opsecEvasion": "Designs low-noise validation strategies and evidence capture from the angle of test noise, observability, blue-team alerts and rollback risk, without providing bypass techniques.",
+      "planExecute": "Planning and replanning orchestrator for plan_execute mode: decomposes the objective, revises the plan and delegates execution to executor agents through Pi task. Every step must carry the full target and scope so the executor never guesses a URL or IP.",
+      "supervisor": "Coordinator for supervisor mode: delegates expert subagents through transfer and uses MCP directly when needed, ending with exit once the objective is met. Requires the full target and scope before each transfer.",
+      "deep": "Deep orchestrator for multi-agent mode: coordinates MCP tools and task subagents across planning, delegation, synthesis and delivery in an authorized engagement. Requires the full target and scope before delegating.",
+      "penetration": "Performs vulnerability validation, exploit-chain construction, privilege escalation and impact proof within an authorized scope, building on reconnaissance and intelligence input. Requires the full target and scope.",
+      "persistenceMaintenance": "Assesses persistence and access-maintenance approaches in an authorized environment, including risk trade-offs and rollback verification, proving feasibility with minimal impact.",
+      "privilegeEscalation": "With initial access or limited privileges already obtained, assesses escalation paths, the evidence required and safe verification methods in authorized environments only. Requires the full target and current privilege context.",
+      "recon": "Handles information gathering, asset mapping and initial attack-surface analysis. Requires the orchestrator to supply the full target (URL, IP:port, domain and path) and scope when delegating.",
+      "reportingRemediation": "Turns collected evidence into a deliverable report structure with remediation guidance and regression-verification points. Requires the full target and evidence context.",
+      "vulnerabilityTriage": "Filters vulnerability candidates from attack-surface and evidence leads, ranks them and designs verification paths that stay evidence-centred rather than weaponized. Requires the full target and input evidence."
+    }
   }
 }

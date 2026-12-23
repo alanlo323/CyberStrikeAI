@@ -144,6 +144,13 @@ VOCABULARY = {
     "歸檔": "封存",
     "不支持": "不支援",
     "配置文件": "設定檔",
+    # 簡體直轉的痕跡：這些詞在大陸常用，香港寫法不同。
+    "分診": "分流",
+    "枚舉": "列舉",
+    "回滾": "回退",
+    "測繪": "測繪",
+    "幹擾": "干擾",
+    "外泄": "外洩",
 }
 
 # Mainland vocabulary that must never survive into the Hong Kong pack. Checked
@@ -160,6 +167,8 @@ FORBIDDEN_TERMS = [
     "反饋", "在線", "保存", "搜索", "全屏", "截屏", "信息",
     # Mainland word choices whose characters are already Traditional.
     "調用", "調試", "接口", "歸檔", "不支持",
+    # Simplified-derived wording that Hong Kong writes differently.
+    "分診", "枚舉", "回滾", "幹擾", "外泄",
 ]
 
 PLACEHOLDER = re.compile(r"\{\{\s*\w+\s*\}\}")

@@ -1,0 +1,24 @@
+feat(i18n): localize built-in agent profile names and descriptions
+
+The orchestrator picker and the batch queue detail showed agents/*.md front
+matter verbatim, so agent profile names stayed Simplified Chinese under zh-HK.
+
+- Add agentProfiles.builtinNames and agentProfiles.builtinDescriptions for all
+  16 shipped profiles in every locale pack.
+- Add lib/agent-profile-labels.js, which resolves a stored name or description
+  through the catalog and returns it unchanged when it is not a shipped value.
+  A profile the operator renamed or re-described is therefore never replaced, and
+  user-authored content stays verbatim.
+- Use the labels in the composer orchestrator picker (including the "default
+  orchestrator (<name>)" label), the shared agentProfileOptions used by the
+  project, queue and workflow forms, and the batch queue detail meta row.
+- Leave the agents management page verbatim: it edits the front matter itself and
+  shows the filename, so the raw values are the correct display there.
+- Extend the zh-HK generator with further Simplified-derived wording that Hong
+  Kong writes differently (分診→分流, 枚舉→列舉, 回滾→回退, 外泄→外洩, 幹擾→干擾)
+  and add them to the FORBIDDEN_TERMS guard.
+
+Verified: locale audit --strict exit 0 (missingKeys 0, catalogGaps 0,
+directChineseJSX 0), 45/45 unit tests (5 new), 243 Playwright
+interface-language and assessment-language tests. The deployed catalog serves
+攻擊面列舉專員 / 漏洞分流專員 and the translated recon description.

@@ -5,6 +5,7 @@ import { IconArrowUp, IconChevronDown, IconDesktop, IconFolder, IconPaperclip, I
 import { useT } from '../../lib/i18n';
 import { activeProjectOptions } from '../../lib/project-options';
 import { DEFAULT_ROLE_NAME, isDefaultRole, roleDisplayDescription, roleDisplayName } from '../../lib/roles';
+import { agentProfileDisplayDescription, agentProfileDisplayName } from '../../lib/agent-profile-labels';
 import { modelChannelName } from '../../lib/model-channel';
 import { ModelSettings } from './ChatSettings';
 import { reasoningSummary } from './useModelPreferences';
@@ -107,7 +108,7 @@ export default function Composer({
             )
         });
         const defaultName = fallback
-            ? t('agentProfiles.defaultNamed', { name: fallback.name }, `默认编排器（${fallback.name}）`)
+            ? t('agentProfiles.defaultNamed', { name: agentProfileDisplayName(t, fallback) }, `默认编排器（${agentProfileDisplayName(t, fallback)}）`)
             : t('agentProfiles.default', null, '默认编排器');
         return [
             toOption('', defaultName, t('agentProfiles.defaultHint', null, '使用项目默认或该模式的默认编排器')),
@@ -115,7 +116,8 @@ export default function Composer({
                 const scope = Array.isArray(item.subagents) && item.subagents.length && mode !== 'plan_execute'
                     ? t('agentProfiles.scoped', { count: item.subagents.length }, `限定 ${item.subagents.length} 个子智能体`)
                     : '';
-                return toOption(item.id, item.name || item.id, [scope, item.description].filter(Boolean).join(' · '));
+                const description = agentProfileDisplayDescription(t, item);
+                return toOption(item.id, agentProfileDisplayName(t, item) || item.id, [scope, description].filter(Boolean).join(' · '));
             })
         ];
     }, [agentProfiles, mode, t]);
