@@ -133,6 +133,17 @@ VOCABULARY = {
     "設置": "設定",
     # Hong Kong Microsoft style uses 用戶名稱, not the mainland 用戶名.
     "用戶名": "用戶名稱",
+    # OpenCC converts a standalone 里 to 裏 but leaves it in some compounds that
+    # are positional in mainland writing; Hong Kong writes the locative 裏.
+    "文本里": "文本裏",
+    # Mainland word choices whose characters are already Traditional, so OpenCC
+    # leaves them alone. These are the remaining high-volume divergences.
+    "調用": "呼叫",
+    "調試": "除錯",
+    "接口": "介面",
+    "歸檔": "封存",
+    "不支持": "不支援",
+    "配置文件": "設定檔",
 }
 
 # Mainland vocabulary that must never survive into the Hong Kong pack. Checked
@@ -147,6 +158,8 @@ FORBIDDEN_TERMS = [
     "粘貼", "彈窗", "複選框", "單選框", "圖標", "導航", "儀表盤", "會話",
     "模板", "字段", "賬號", "智能體", "插件", "恢復", "幫助", "文檔", "聯繫",
     "反饋", "在線", "保存", "搜索", "全屏", "截屏", "信息",
+    # Mainland word choices whose characters are already Traditional.
+    "調用", "調試", "接口", "歸檔", "不支持",
 ]
 
 PLACEHOLDER = re.compile(r"\{\{\s*\w+\s*\}\}")
@@ -240,7 +253,7 @@ def main():
         print("\n".join(problems), file=sys.stderr)
         return 1
 
-    TARGET.write_text(json.dumps(target, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    TARGET.write_text(json.dumps(target, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"wrote {TARGET.relative_to(ROOT)} ({len(target_leaves)} strings)")
     return 0
 

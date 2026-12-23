@@ -56,8 +56,7 @@ for (const lang of locales) {
         });
         test.describe('role and user labels', () => {
             test.use({ appPermissions: [...UI_PERMISSIONS, 'rbac:write'] });
-            test('built-in roles are localized, custom roles and member names are verbatim', async ({ page, mockApi }) => {
-                const roles = [
+            test('built-in roles are localized, custom roles and member names are verbatim', async ({ page, mockApi }) => {                const roles = [
                     { id: 'admin', name: '管理员', description: '全局管理权限', scope: 'all', is_system: true },
                     { id: 'other', name: '自定义角色', description: '自定义说明', scope: 'assigned', is_system: false }
                 ];
@@ -88,6 +87,79 @@ for (const lang of locales) {
                 await checkCopy(grant, lang);
                 expect(mockApi.writes()).toEqual([]);
             });
+        });
+        test('built-in chat roles use the interface language and custom roles stay verbatim', async ({ page, mockApi }) => {
+            // The composer reads roles/*.yaml through GET /api/roles. A built-in
+            // role is recognized by its unchanged shipped name/description; a
+            // custom role must never be translated.
+            const roles = [
+                { name: '默认', description: '默认角色，不额外携带用户提示词，使用默认MCP', icon: '🔵', enabled: true },
+                { name: '二进制分析', description: '二进制分析与利用专家，擅长逆向工程和密码破解', icon: '🔬', enabled: true },
+                { name: '后渗透测试', description: '后渗透测试专家，权限维持与横向移动', icon: '🕵', enabled: true }
+            ];
+            mockApi.respond('GET', '/api/roles', { json: { roles } });
+            const main = await visit(page, 'chat');
+            const role = main.getByRole('combobox', { name: messages.chat.selectRole });
+            await expect.poll(() => mockApi.calls('GET', '/api/roles').some(call => call.fulfilled)).toBe(true);
+            await expect(role).toContainText(messages.chat.defaultRole);
+
+            await role.click();
+            const list = page.getByRole('listbox');
+            await expect(list.getByText(messages.chat.defaultRole, { exact: true })).toBeVisible();
+            await expect(list.getByText(messages.roles.builtinDescriptions.default, { exact: true })).toBeVisible();
+            await expect(list.getByText(messages.roles.builtinNames.binaryAnalysis, { exact: true })).toBeVisible();
+            await expect(list.getByText(messages.roles.builtinDescriptions.binaryAnalysis, { exact: true })).toBeVisible();
+            await expect(list.getByText(messages.roles.builtinNames.postExploitation, { exact: true })).toBeVisible();
+            await checkCopy(list, lang);
+
+            await list.getByText(messages.roles.builtinNames.binaryAnalysis, { exact: true }).click();
+            await expect(role).toContainText(messages.roles.builtinNames.binaryAnalysis);
+            // The stored name, not the translated label, is what the API receives.
+            await expect.poll(() => page.evaluate(() => localStorage.getItem('csai-chat-role')))
+                .toBe(JSON.stringify('二进制分析'));
+            expect(mockApi.writes()).toEqual([]);
+        });
+        test('custom roles and their descriptions stay verbatim in the composer', async ({ page, mockApi }) => {
+            const roles = [
+                { name: '默认', description: '默认角色，不额外携带用户提示词，使用默认MCP', icon: '🔵', enabled: true },
+                { name: '内部红队', description: '只用于内部演练', icon: '🧪', enabled: true }
+            ];
+            mockApi.respond('GET', '/api/roles', { json: { roles } });
+            const main = await visit(page, 'chat');
+            const role = main.getByRole('combobox', { name: messages.chat.selectRole });
+            await expect.poll(() => mockApi.calls('GET', '/api/roles').some(call => call.fulfilled)).toBe(true);
+            await role.click();
+            const list = page.getByRole('listbox');
+            // Operator content is never translated, even when the interface language differs.
+            await expect(list.getByText('内部红队', { exact: true })).toBeVisible();
+            await expect(list.getByText('只用于内部演练', { exact: true })).toBeVisible();
+            await list.getByText('内部红队', { exact: true }).click();
+            await expect.poll(() => page.evaluate(() => localStorage.getItem('csai-chat-role')))
+                .toBe(JSON.stringify('内部红队'));
+            expect(mockApi.writes()).toEqual([]);
+        });
+        test('role management lists localized built-in labels and verbatim custom roles', async ({ page, mockApi }) => {
+            const roles = [
+                { name: '默认', description: '默认角色，不额外携带用户提示词，使用默认MCP', icon: '🔵', tools: [], enabled: true },
+                { name: '容器安全', description: '容器与Kubernetes安全专家，容器环境安全检测', icon: '🛡', tools: ['nmap'], enabled: true }
+            ];
+            mockApi.respond('GET', '/api/roles', { json: { roles } });
+            const main = await visit(page, 'roles-management');
+            const builtinRow = main.getByRole('row').filter({ hasText: messages.roles.builtinNames.containerSecurity });
+            await expect(builtinRow).toContainText(messages.roles.builtinDescriptions.containerSecurity);
+            await checkCopy(main, lang);
+            expect(mockApi.writes()).toEqual([]);
+        });
+        test('role management shows a custom role name and description verbatim', async ({ page, mockApi }) => {
+            const roles = [
+                { name: '默认', description: '默认角色，不额外携带用户提示词，使用默认MCP', icon: '🔵', tools: [], enabled: true },
+                { name: '内部红队', description: '只用于内部演练', icon: '🧪', tools: [], enabled: true }
+            ];
+            mockApi.respond('GET', '/api/roles', { json: { roles } });
+            const main = await visit(page, 'roles-management');
+            const customRow = main.getByRole('row').filter({ hasText: '内部红队' });
+            await expect(customRow).toContainText('只用于内部演练');
+            expect(mockApi.writes()).toEqual([]);
         });
         test('knowledge and model settings use the selected language', async ({ page, mockApi }) => {
             mockApi.respond('GET', '/api/config', { json: {

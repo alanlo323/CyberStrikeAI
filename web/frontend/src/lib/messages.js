@@ -25,13 +25,20 @@ export function createTranslator(current, english, chinese) {
     // Older API records contain literal system messages. Only map exact values
     // in a designated catalog section. Never replace parts of arbitrary text.
     const indexes = new Map();
-    t.stored = (section, value, id) => {
-        if (!value) return value;
+    // Catalog key whose reference-language source text equals value, or '' when
+    // the text is not an unmodified shipped default. Callers use it to decide
+    // whether a record is built-in before showing a localized label.
+    t.storedKey = (section, value) => {
+        if (!value) return '';
         if (!indexes.has(section)) {
             const entries = Object.entries(lookup(chinese, section) || {});
             indexes.set(section, new Map(entries.map(([key, source]) => [source, key])));
         }
-        const key = indexes.get(section).get(value);
+        return indexes.get(section).get(value) || '';
+    };
+    t.stored = (section, value, id) => {
+        if (!value) return value;
+        const key = t.storedKey(section, value);
         if (!key || (id !== undefined && key !== id && !key.startsWith(id + ':'))) return value;
         return t(`${section}.${key}`, null, value);
     };
@@ -48,4 +55,8 @@ export function currentLanguage() {
 }
 export function translate(...args) {
     return active.t(...args);
+}
+// Stored-message lookup for non-React callers (network errors, dialogs).
+export function translateStored(section, value, id) {
+    return active.t.stored(section, value, id);
 }

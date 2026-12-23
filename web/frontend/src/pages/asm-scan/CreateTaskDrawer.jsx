@@ -5,6 +5,7 @@ import {
 import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
 import { activeProjectOptions } from '../../lib/project-options';
+import { DEFAULT_ROLE_NAME, roleDisplayName } from '../../lib/roles';
 import { Drawer, KeyValueList, toastError, toastSuccess } from '../../components/ui';
 import { asmApi, defaultTaskCenterPrompt, providerMeta } from './api';
 
@@ -107,7 +108,7 @@ export default function CreateTaskDrawer({ visible, resources, initialResourceId
 
     const [agentEnabled, setAgentEnabled] = useState(false);
     const [agentMode, setAgentMode] = useState('single');
-    const [roleName, setRoleName] = useState('默认');
+    const [roleName, setRoleName] = useState(DEFAULT_ROLE_NAME);
     const [reviewMode, setReviewMode] = useState('off');
     const [agentPrompt, setAgentPrompt] = useState(() => defaultTaskCenterPrompt());
     const [submitting, setSubmitting] = useState(false);
@@ -289,10 +290,10 @@ export default function CreateTaskDrawer({ visible, resources, initialResourceId
 
     const projectOptions = activeProjectOptions(projects, t);
     const roleOptions = useMemo(() => {
-        const base = [{ value: '默认', label: t('asmScan.create.defaultRoleLabel', null, '默认角色') }];
+        const base = [{ value: DEFAULT_ROLE_NAME, label: t('asmScan.create.defaultRoleLabel', null, '默认角色') }];
         (Array.isArray(roles) ? roles : []).forEach(r => {
             const key = r?.name || r;
-            if (key && key !== '默认') base.push({ value: key, label: key });
+            if (key && key !== DEFAULT_ROLE_NAME) base.push({ value: key, label: roleDisplayName(t, { name: key }) || key });
         });
         return base;
     }, [roles, t]);

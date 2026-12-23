@@ -6,12 +6,11 @@ import {
 import { IconSearch } from '@douyinfe/semi-icons';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
+import { DEFAULT_ROLE_NAME, roleDisplayName } from '../../lib/roles';
 import { useDebounced } from '../../components/hooks';
 import { Drawer, toastError, toastSuccess } from '../../components/ui';
 
 const { Text } = Typography;
-
-export const DEFAULT_ROLE_NAME = '默认';
 
 export function formatRoleIcon(icon) {
     if (!icon || typeof icon !== 'string') return '';
@@ -245,7 +244,7 @@ export default function RoleEditorDrawer({ visible, role, onCancel, onSaved }) {
 
     return (
         <Drawer
-            title={isEdit ? t('roles.editor.update', { name: isDefaultRole ? t('chat.defaultRole') : role.name }) : t('rbac.createRole')}
+            title={isEdit ? t('roles.editor.update', { name: isDefaultRole ? t('chat.defaultRole') : (roleDisplayName(t, role) || role.name) }) : t('rbac.createRole')}
             visible={visible}
             onCancel={onCancel}
             onOk={handleSave}

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { audit, scanSource } from './locale-audit.mjs';
 import { activateLocale, createTranslator, currentLanguage, translate } from '../src/lib/messages.js';
@@ -168,5 +168,43 @@ test('stored messages match the exact default, associated ID and locale', () => 
         for (const template of Object.values(catalog.toolGuard.defaultMessages)) {
             assert.equal(template.match(/\{match\}/g)?.length, 1);
         }
+    }
+});
+
+test('stored key lookup identifies an unmodified default without translating it', () => {
+    const [zh, en] = catalogs;
+    const t = createTranslator({}, en, zh);
+    assert.equal(t.storedKey('roles.builtinNames', '二进制分析'), 'binaryAnalysis');
+    assert.equal(t.storedKey('roles.builtinNames', '二进制分析（自定义）'), '');
+    assert.equal(t.storedKey('roles.builtinNames', ''), '');
+    assert.equal(t.storedKey('roles.builtinDescriptions', zh.roles.builtinDescriptions.default), 'default');
+    // A stored key is a lookup result, not a rewrite: the caller decides the label.
+    assert.equal(t.stored('roles.builtinNames', '二进制分析'), en.roles.builtinNames.binaryAnalysis);
+    assert.equal(t.stored('roles.builtinNames', '我的自定义角色'), '我的自定义角色');
+});
+
+test('built-in role labels cover the shipped roles and the default role keeps one name', () => {
+    for (const catalog of catalogs) {
+        const { builtinNames, builtinDescriptions } = catalog.roles;
+        assert.deepEqual(Object.keys(builtinNames).sort(), Object.keys(builtinDescriptions).filter(key => key !== 'default').sort());
+        // The default role's visible name stays on chat.defaultRole so a pack
+        // cannot ship two different labels for it.
+        assert.ok(!('default' in builtinNames));
+        for (const value of Object.values(builtinNames)) assert.ok(value.trim());
+        for (const value of Object.values(builtinDescriptions)) assert.ok(value.trim());
+    }
+});
+
+test('server validation messages the UI displays still exist verbatim in the handler', () => {
+    // common.serverErrors is matched against the exact text the backend emits, so
+    // rewording a handler message without updating the catalog would silently
+    // stop it from being translated. Read the handler sources to catch that.
+    const handlerDir = new URL('../../../internal/handler/', import.meta.url);
+    const sources = readdirSync(handlerDir)
+        .filter(file => file.endsWith('.go') && !file.endsWith('_test.go'))
+        .map(file => readFileSync(new URL(file, handlerDir), 'utf8'))
+        .join('\n');
+    for (const [key, text] of Object.entries(catalogs[0].common.serverErrors)) {
+        assert.ok(sources.includes(text), `${key} no longer matches a handler message: ${text}`);
     }
 });

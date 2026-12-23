@@ -8,7 +8,8 @@ import { useResource } from '../../components/hooks';
 import {
     DataTable, ErrorBanner, PageHeader, SectionCard, confirmAction, toastError, toastSuccess
 } from '../../components/ui';
-import RoleEditorDrawer, { DEFAULT_ROLE_NAME, formatRoleIcon } from './role-editor-drawer';
+import RoleEditorDrawer, { formatRoleIcon } from './role-editor-drawer';
+import { DEFAULT_ROLE_NAME, isDefaultRole, roleDisplayDescription, roleDisplayName } from '../../lib/roles';
 import './page.css';
 
 const { Text } = Typography;
@@ -35,13 +36,16 @@ export default function RolesManagementPage() {
         const list = Array.isArray(roles.data?.roles) ? sortRoles(roles.data.roles) : [];
         if (!search.trim()) return list;
         const needle = search.trim().toLowerCase();
+        // Match the localized label as well as the stored text so a search in
+        // the interface language finds the role it is displayed as.
         return list.filter(role =>
-            [role.name, role.description, role.workflow_id].some(value => String(value || '').toLowerCase().includes(needle))
+            [role.name, role.description, role.workflow_id, roleDisplayName(t, role), roleDisplayDescription(t, role)]
+                .some(value => String(value || '').toLowerCase().includes(needle))
         );
-    }, [roles.data, search]);
+    }, [roles.data, search, t]);
 
     const remove = role => confirmAction({
-        title: t('rbac.removeRole', { name: role.name }),
+        title: t('rbac.removeRole', { name: roleDisplayName(t, role) || role.name }),
         content: t('roles.catalog.unlink'),
         onOk: async () => {
             try {
@@ -57,19 +61,22 @@ export default function RolesManagementPage() {
     const columns = [
         {
             title: t('common.role'), dataIndex: 'name', render: (value, record) => {
-                const isDefault = value === DEFAULT_ROLE_NAME;
+                const isDefault = isDefaultRole(record);
                 const icon = formatRoleIcon(record.icon) || (isDefault ? '🔵' : '👤');
+                const displayName = isDefault
+                    ? t('chat.defaultRole')
+                    : (roleDisplayName(t, record) || value);
                 return (
                     <div className="cs-role-name-cell">
                         <span className="cs-role-icon-badge" aria-hidden="true">{icon}</span>
                         <Space vertical spacing={0} align="start">
                             <Space spacing={6}>
-                                <Text strong>{isDefault ? t('chat.defaultRole') : value}</Text>
+                                <Text strong>{displayName}</Text>
                                 {isDefault && <Tag size="small" color="blue">{t('chat.defaultRole')}</Tag>}
                                 {record.enabled === false && <Tag size="small" color="grey">{t('roles.catalog.disabled')}</Tag>}
                             </Space>
                             <Text type="tertiary" ellipsis={{ showTooltip: true }} style={{ maxWidth: 460 }}>
-                                {record.description || '—'}
+                                {roleDisplayDescription(t, record) || '—'}
                             </Text>
                         </Space>
                     </div>
@@ -79,7 +86,7 @@ export default function RolesManagementPage() {
         {
             title: t('roles.catalog.tools'), dataIndex: 'tools', width: 260,
             render: (value, record) => {
-                if (record.name === DEFAULT_ROLE_NAME) {
+                if (isDefaultRole(record)) {
                     return <Text type="tertiary">{t('roles.catalog.all')}</Text>;
                 }
                 return Array.isArray(value) && value.length
@@ -117,13 +124,13 @@ export default function RolesManagementPage() {
                             {t('common.edit')}
                         </Button>
                     )}
-                    {canDelete && record.name !== DEFAULT_ROLE_NAME && (
+                    {canDelete && !isDefaultRole(record) && (
                         <Button
                             size="small"
                             theme="borderless"
                             type="danger"
                             icon={<IconDelete />}
-                            aria-label={t('roles.catalog.delete', { name: record.name })}
+                            aria-label={t('roles.catalog.delete', { name: roleDisplayName(t, record) || record.name })}
                             onClick={() => remove(record)}
                         />
                     )}

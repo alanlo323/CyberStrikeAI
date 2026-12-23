@@ -8,6 +8,7 @@ import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
 import { consumeRetestAutosend, peekRetestAutosend } from '../../lib/retest';
 import { consumeAgentHandoff, peekAgentHandoff } from '../../lib/agent-handoff';
+import { isDefaultRole } from '../../lib/roles';
 import { useDebounced, useInterval, useLocalStorage, useResource } from '../../components/hooks';
 import { toastError, toastSuccess, toastWarning } from '../../components/ui';
 import ProjectFormModal from '../projects/project-form';
@@ -35,7 +36,7 @@ const PROFILE_STORAGE_KEY = 'csai-chat-agent-profile';
 
 function chatRoleValue(value) {
     const name = typeof value === 'string' ? value.trim() : '';
-    return !name || name === '默认' ? '' : name;
+    return !name || isDefaultRole({ name }) ? '' : name;
 }
 const EMPTY_PLAN = { tasks: [], total: 0, completed: 0, activeStep: 0, running: false };
 const EMPTY_DETAIL = { conversation: null, messages: [], loading: false, error: null };

@@ -2,7 +2,7 @@
  * HTTP 访问层：统一注入会话令牌、解析错误、处理 401 失效。
  * 所有页面只通过这里访问 /api，不直接调用 fetch。
  */
-import { translate } from './messages.js';
+import { translate, translateStored } from './messages.js';
 
 export const AUTH_STORAGE_KEY = 'cyberstrike-auth';
 
@@ -87,15 +87,25 @@ function buildUrl(path, query) {
     return qs ? `${url}${url.includes('?') ? '&' : '?'}${qs}` : url;
 }
 
+// Backend validation messages are authored in the reference language. Map an
+// exact known message to the interface language; anything else (user data, a
+// message with appended detail, an upstream provider error) passes through.
+function serverErrorText(message) {
+    if (typeof message !== 'string' || !message) return message;
+    return translateStored('common.serverErrors', message);
+}
+
 async function readError(response) {
     const contentType = response.headers.get('content-type') || '';
     try {
         if (contentType.includes('application/json')) {
             const payload = await response.json();
-            return { message: payload.error || payload.message || translate('common.httpFailure', { status: response.status }, '请求失败（HTTP {{status}}）'), payload };
+            const message = payload.error || payload.message
+                || translate('common.httpFailure', { status: response.status }, '请求失败（HTTP {{status}}）');
+            return { message: serverErrorText(message), payload };
         }
         const text = await response.text();
-        return { message: text?.slice(0, 300) || translate('common.httpFailure', { status: response.status }, '请求失败（HTTP {{status}}）'), payload: text };
+        return { message: serverErrorText(text?.slice(0, 300)) || translate('common.httpFailure', { status: response.status }, '请求失败（HTTP {{status}}）'), payload: text };
     } catch (error) {
         return { message: translate('common.httpFailure', { status: response.status }, '请求失败（HTTP {{status}}）'), payload: null };
     }

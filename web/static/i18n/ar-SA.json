@@ -99,7 +99,24 @@
     "noStream": "لم يُرجع الخادم تدفقًا للبيانات.",
     "noSheet": "لا يحتوي المصنف على أوراق عمل.",
     "tooManyRows": "الحد الأقصى لصفوف البيانات هو {{count}}.",
-    "readSessionFailed": "فشل قراءة الجلسة:"
+    "readSessionFailed": "فشل قراءة الجلسة:",
+    "serverErrors": {
+      "unsupportedLanguage": "لغة الإخراج غير مدعومة (المتاح zh-CN أو zh-HK أو en-US أو ru-RU أو ar-SA)",
+      "taskChanged": "تغيّرت حالة التقييم. حدّث الصفحة ثم أعد المحاولة.",
+      "restoreArchived": "استعد التقييم من الأرشيف قبل العمل عليه",
+      "pauseBeforeGuidance": "أوقف المهمة أولاً، ثم تابعها بهذا الحساب قبل إضافة التوجيه",
+      "pauseAndDrain": "أوقف المهمة أولاً وانتظر انتهاء التشغيل الحالي",
+      "confirmExecutorStopped": "أكّد أن مورد التنفيذ السابق قد توقف",
+      "confirmUnknownCall": "راجع إيصال الأداة الأخير وأكّد معالجة الاستدعاءات غير الواضحة",
+      "confirmExecutionState": "أكّد أنك راجعت نتائج الاستدعاء وحالة مورد التنفيذ",
+      "cleanupInProgress": "التشغيل السابق ما زال يُنهي أعماله. أكّد توقفه في مراقبة الأدوات أولاً.",
+      "projectArchived": "المشروع مؤرشف. استعده قبل إنشاء تقييم جديد.",
+      "budgetRemoved": "أصبحت التقييمات العميقة تعمل باستمرار ولم تعد تستخدم ميزانية خطوات",
+      "guidanceEmpty": "التوجيه فارغ أو طويل جدًا",
+      "assessmentFinished": "انتهى هذا التقييم. استخدم action=reopen لإضافة توجيه واستئنافه.",
+      "assessmentUnavailable": "التقييم غير موجود أو لا يمكنك تشغيله",
+      "workerNoRecursion": "لا يمكن لجلسة عامل التقييم العميق تنسيق تقييم عميق آخر"
+    }
   },
   "header": {
     "title": "CyberStrikeAI",
@@ -2955,7 +2972,6 @@
     "deleteConfirm": "هل تريد حذف هذا الدور؟",
     "loadFailed": "فشل تحميل الأدوار",
     "noDescription": "لا يوجد وصف",
-    "defaultRoleDescription": "دور افتراضي، دون موجّه مستخدم إضافي، يستخدم MCP الافتراضي",
     "noMatchingRoles": "لا توجد أدوار مطابقة",
     "noRoles": "لا توجد أدوار",
     "enabled": "مفعّل",
@@ -3013,6 +3029,35 @@
       "enabledHint": "تُخفى الأدوار المعطّلة من قائمة الأدوار في المحادثة.",
       "saved": "تم حفظ الدور",
       "failed": "تعذّر حفظ الدور"
+    },
+    "builtinNames": {
+      "apiSecurityTest": "اختبار أمان API",
+      "ctf": "CTF",
+      "webAppScan": "فحص تطبيقات الويب",
+      "webFrameworkTest": "اختبار أطر الويب",
+      "binaryAnalysis": "تحليل الملفات الثنائية",
+      "cloudSecurityAudit": "تدقيق أمن السحابة",
+      "informationGathering": "جمع المعلومات",
+      "postExploitation": "ما بعد الاستغلال",
+      "containerSecurity": "أمان الحاويات",
+      "digitalForensics": "التحليل الجنائي الرقمي",
+      "penetrationTesting": "اختبار الاختراق",
+      "comprehensiveVulnScan": "فحص الثغرات الشامل"
+    },
+    "builtinDescriptions": {
+      "default": "دور افتراضي، دون موجّه مستخدم إضافي، يستخدم MCP الافتراضي",
+      "apiSecurityTest": "خبير اختبار أمان API، متخصص في فحص أمان واجهات API",
+      "ctf": "خبير مسابقات CTF، بارع في حل التحديات واستغلال الثغرات",
+      "webAppScan": "خبير فحص ثغرات تطبيقات الويب، فحص أمان ويب شامل",
+      "webFrameworkTest": "خبير اختبار أمان أطر الويب، متخصص في كشف ثغرات الأطر",
+      "binaryAnalysis": "خبير تحليل واستغلال الملفات الثنائية، بارع في الهندسة العكسية وكسر كلمات المرور",
+      "cloudSecurityAudit": "خبير تدقيق أمن السحابة، فحص بيئات السحابة المتعددة",
+      "informationGathering": "خبير اكتشاف الأصول وجمع المعلومات",
+      "postExploitation": "خبير ما بعد الاستغلال، الحفاظ على الوصول والحركة الجانبية",
+      "containerSecurity": "خبير أمان الحاويات وKubernetes، فحص بيئات الحاويات",
+      "digitalForensics": "خبير التحليل الجنائي الرقمي وتحليل الإخفاء، جنائيات الملفات والذاكرة",
+      "penetrationTesting": "خبير محترف في اختبار الاختراق، كشف شامل للثغرات",
+      "comprehensiveVulnScan": "خبير فحص الثغرات الشامل، كشف أنواع متعددة من الثغرات"
     }
   },
   "skills": {

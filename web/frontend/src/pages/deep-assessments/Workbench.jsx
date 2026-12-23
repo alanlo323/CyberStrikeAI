@@ -10,6 +10,7 @@ import {
     PageHeader, Drawer, ErrorBanner, StatusTag, confirmAction, toastError, toastSuccess, toastWarning
 } from '../../components/ui';
 import { formatDateTime, formatNumber } from '../../lib/format';
+import { isDefaultRole, roleDisplayName } from '../../lib/roles';
 import {
     PERM_DELETE, PERM_WRITE, analyzeTaskStall, canArchive, canCancel, canContinueStopped, canDeleteTask,
     canPause, canReopen, canRestore, canStart, isActive, isTerminal, needsReview, statusText, truncateText
@@ -345,7 +346,7 @@ export default function Workbench({ id, tab, criterion, evidencePath, evidenceSt
                     {task ? <Text type="tertiary">{t('deepAssessments.workbenchPage.metaModel', null, '模型')} {resource.data?.model_channel_name || task.model || t('deepAssessments.default', null, '系统默认')}</Text> : null}
                     {task ? <Text type="tertiary">{t('deepAssessments.workbenchPage.metaConcurrency', null, '并发')} {task.concurrency || 2}</Text> : null}
                     {task?.proxy_mode ? <Text type="tertiary">{t('deepAssessments.workbenchPage.metaProxy', null, '代理')} {task.proxy_mode}</Text> : null}
-                    {task?.role ? <Text type="tertiary">{t('deepAssessments.role', null, '角色')} {task.role}</Text> : null}
+                    {task?.role ? <Text type="tertiary">{t('deepAssessments.role', null, '角色')} {isDefaultRole({ name: task.role }) ? t('chat.defaultRole') : (roleDisplayName(t, { name: task.role }) || task.role)}</Text> : null}
                     {task ? <Text type="tertiary">{t('deepAssessments.rounds', null, '规划轮次')} {formatNumber(task.rounds || 0)}</Text> : null}
                     {task ? <Text type="tertiary">{t('deepAssessments.tokens', null, '累计 Token')} {formatNumber(task.tokens_used || 0)}</Text> : null}
                     {task?.created_at ? <Text type="tertiary">{t('deepAssessments.workbenchPage.createdAt', { time: formatDateTime(task.created_at) }, `创建于 ${formatDateTime(task.created_at)}`)}</Text> : null}

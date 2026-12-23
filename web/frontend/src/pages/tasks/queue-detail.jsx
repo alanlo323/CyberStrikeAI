@@ -14,6 +14,7 @@ import {
 } from '../../components/ui';
 import { formatDateTime } from '../../lib/format';
 import { agentProfileOptions, useAgentProfiles } from '../../lib/agent-profiles';
+import { isDefaultRole, roleDisplayName } from '../../lib/roles';
 import {
     durationText, errorProp, errText, taskStatusView, agentModeLabel, queueStats, queueStatusView,
     hitlPolicyLabel, hitlPolicyOptions, agentModeOptions, scheduleModeOptions
@@ -456,7 +457,7 @@ export default function QueueDetailDrawer({ queueId, visible, canWrite, canDelet
                             queue.agentProfile
                                 ? { label: t('agentProfiles.label', null, '编排配置'), value: (agentProfiles.profiles.find(item => item.id === queue.agentProfile)?.name) || queue.agentProfile }
                                 : null,
-                            { label: t('batchQueueDetailModal.role', null, '角色'), value: queue.role || t('batchImportModal.defaultRole', null, '默认') },
+                            { label: t('batchQueueDetailModal.role', null, '角色'), value: queue.role && !isDefaultRole({ name: queue.role }) ? (roleDisplayName(t, { name: queue.role }) || queue.role) : t('batchImportModal.defaultRole', null, '默认') },
                             { label: t('tasks.projectLabel', null, '项目'), value: queue.projectId || '—' },
                             {
                                 label: t('batchImportModal.hitlPolicy', null, '工具审批'),
@@ -598,8 +599,11 @@ export default function QueueDetailDrawer({ queueId, visible, canWrite, canDelet
                             style={{ width: '100%' }}
                             optionList={[
                                 { value: '', label: t('batchImportModal.defaultRole', null, '默认') },
+                                // The default role is the empty value above; listing it again
+                                // would duplicate the option under its stored Chinese name.
                                 ...Array.from(new Set([...roles.map(r => r.name), metaModal.role].filter(Boolean)))
-                                    .map(name => ({ value: name, label: name }))
+                                    .filter(name => !isDefaultRole({ name }))
+                                    .map(name => ({ value: name, label: roleDisplayName(t, { name }) || name }))
                             ]}
                             onChange={value => setMetaModal(prev => ({ ...prev, role: value || '' }))}
                         />

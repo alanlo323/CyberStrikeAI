@@ -99,7 +99,24 @@
     "noStream": "服务端未返回流式响应",
     "noSheet": "工作簿没有工作表",
     "tooManyRows": "数据不能超过 {{count}} 行",
-    "readSessionFailed": "读取会话失败:"
+    "readSessionFailed": "读取会话失败:",
+    "serverErrors": {
+      "unsupportedLanguage": "不支持的输出语言（可选：zh-CN、zh-HK、en-US、ru-RU、ar-SA）",
+      "taskChanged": "测评状态已更新，请刷新后重试。",
+      "restoreArchived": "请先恢复归档，再操作测评",
+      "pauseBeforeGuidance": "请先暂停，再以当前账号继续任务后补充方向",
+      "pauseAndDrain": "请先暂停并等待执行收尾",
+      "confirmExecutorStopped": "请先确认上次执行资源已停止",
+      "confirmUnknownCall": "请核对上次工具回执，并明确确认已处理结果不明的调用",
+      "confirmExecutionState": "请确认已核对调用结果与执行资源状态",
+      "cleanupInProgress": "原执行仍在清理，请先在工具监控中确认停止",
+      "projectArchived": "项目已归档，请先恢复项目后再创建深度测评",
+      "budgetRemoved": "深度测评已改为持续执行，不再设置任务预算",
+      "guidanceEmpty": "补充内容为空或过长",
+      "assessmentFinished": "当前测评已结束，请使用 action=reopen 追加方向唤醒",
+      "assessmentUnavailable": "深度测评不存在或无权操作",
+      "workerNoRecursion": "深度测评 Worker 会话内禁止递归编排其他深度测评"
+    }
   },
   "header": {
     "title": "CyberStrikeAI",
@@ -3124,7 +3141,6 @@
     "deleteConfirm": "确定要删除角色...",
     "loadFailed": "加载角色失败",
     "noDescription": "暂无描述",
-    "defaultRoleDescription": "默认角色，不额外携带用户提示词，使用默认MCP",
     "noMatchingRoles": "没有找到匹配的角色",
     "noRoles": "暂无角色",
     "enabled": "已启用",
@@ -3182,6 +3198,35 @@
       "enabledHint": "停用后该角色不会出现在对话角色选择器中。",
       "saved": "角色已保存",
       "failed": "保存角色失败"
+    },
+    "builtinNames": {
+      "apiSecurityTest": "API安全测试",
+      "ctf": "CTF",
+      "webAppScan": "Web应用扫描",
+      "webFrameworkTest": "Web框架测试",
+      "binaryAnalysis": "二进制分析",
+      "cloudSecurityAudit": "云安全审计",
+      "informationGathering": "信息收集",
+      "postExploitation": "后渗透测试",
+      "containerSecurity": "容器安全",
+      "digitalForensics": "数字取证",
+      "penetrationTesting": "渗透测试",
+      "comprehensiveVulnScan": "综合漏洞扫描"
+    },
+    "builtinDescriptions": {
+      "default": "默认角色，不额外携带用户提示词，使用默认MCP",
+      "apiSecurityTest": "API安全测试专家，专注于API接口安全检测",
+      "ctf": "CTF竞赛专家，擅长解题和漏洞利用",
+      "webAppScan": "Web应用漏洞扫描专家，全面的Web安全检测",
+      "webFrameworkTest": "Web框架安全测试专家，专注于Web应用框架漏洞检测",
+      "binaryAnalysis": "二进制分析与利用专家，擅长逆向工程和密码破解",
+      "cloudSecurityAudit": "云安全审计专家，多云环境安全检测",
+      "informationGathering": "资产发现与信息搜集专家",
+      "postExploitation": "后渗透测试专家，权限维持与横向移动",
+      "containerSecurity": "容器与Kubernetes安全专家，容器环境安全检测",
+      "digitalForensics": "数字取证与隐写分析专家，文件与内存取证",
+      "penetrationTesting": "专业渗透测试专家，全面深入的漏洞检测",
+      "comprehensiveVulnScan": "综合漏洞扫描专家，多类型漏洞检测"
     }
   },
   "skills": {

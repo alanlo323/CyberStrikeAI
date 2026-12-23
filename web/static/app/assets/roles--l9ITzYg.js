@@ -1,0 +1,1 @@
+var e=`默认`;function t(e,t){let n=String(t?.name||``).trim();return n&&e.stored(`roles.builtinNames`,n)}function n(e,t){let n=String(t?.description||``).trim();return n&&e.stored(`roles.builtinDescriptions`,n)}function r(t){return String(t?.name||``).trim()===e}export{t as i,r as n,n as r,e as t};

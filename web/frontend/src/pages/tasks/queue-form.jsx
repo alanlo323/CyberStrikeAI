@@ -7,6 +7,7 @@ import { activeProjectOptions } from '../../lib/project-options';
 import { useAuth } from '../../lib/auth';
 import { Drawer, toastError, toastSuccess } from '../../components/ui';
 import { agentProfileOptions, useAgentProfiles } from '../../lib/agent-profiles';
+import { isDefaultRole, roleDisplayName } from '../../lib/roles';
 import {
     agentModeOptions, hitlPolicyOptions, scheduleModeOptions, errText
 } from './helpers';
@@ -149,7 +150,10 @@ export default function QueueFormModal({ visible, onCancel, onCreated }) {
                         value={form.role}
                         style={{ width: '100%' }}
                         optionList={[{ value: '', label: t('batchImportModal.defaultRole', null, '默认') },
-                            ...roles.map(item => ({ value: item.name, label: item.name }))]}
+                            // The default role is the empty value above; it must not
+                            // also appear under its stored Chinese name.
+                            ...roles.filter(item => !isDefaultRole(item))
+                                .map(item => ({ value: item.name, label: roleDisplayName(t, item) || item.name }))]}
                         onChange={value => update({ role: value })}
                     />
                     <Text type="tertiary" size="small">{t('batchImportModal.roleHint', null, '选择一个角色，所有任务将使用该角色的配置（提示词和工具）执行。')}</Text>

@@ -6,6 +6,7 @@ import { useAuth } from '../../lib/auth';
 import { api } from '../../lib/http';
 import { useI18n, useT } from '../../lib/i18n';
 import { modelChannelOptions, selectedModelChannelName } from '../../lib/model-channel';
+import { isDefaultRole, roleDisplayName } from '../../lib/roles';
 import { useResource } from '../../components/hooks';
 import { Drawer, ErrorBanner, toastError, toastSuccess } from '../../components/ui';
 import ProjectFormModal from '../projects/project-form';
@@ -18,8 +19,8 @@ const approvalOptions = t => [
     { value: 'audit_agent', label: t('deepAssessments.form.audit') },
     { value: 'review_edit', label: t('deepAssessments.form.review') }
 ];
-// Backend role-name sentinel used only for matching; the visible label comes from chat.defaultRole.
-const DEFAULT_ROLE = '默认';
+// Role names are the backend sentinel for the shipped default role; only the
+// visible label changes with the interface language.
 
 function assessmentRoleRecord(item) {
     if (typeof item === 'string') return { name: item.trim(), icon: '' };
@@ -30,8 +31,8 @@ function assessmentRoleRecord(item) {
 }
 
 function assessmentRoleOption(item, t) {
-    const isDefault = item.name === DEFAULT_ROLE;
-    const name = isDefault ? t('chat.defaultRole') : item.name;
+    const isDefault = isDefaultRole(item);
+    const name = isDefault ? t('chat.defaultRole') : (roleDisplayName(t, item) || item.name);
     return {
         value: isDefault ? '' : item.name,
         name,
@@ -47,8 +48,8 @@ function assessmentRoleOption(item, t) {
 
 function assessmentRoleOptions(raw, t) {
     const records = (Array.isArray(raw) ? raw : []).map(assessmentRoleRecord).filter(Boolean);
-    const named = records.filter(item => item.name !== DEFAULT_ROLE);
-    const fallback = records.find(item => item.name === DEFAULT_ROLE);
+    const named = records.filter(item => !isDefaultRole(item));
+    const fallback = records.find(item => isDefaultRole(item));
     return [
         ...(fallback ? [assessmentRoleOption(fallback, t)] : []),
         ...named.map(item => assessmentRoleOption(item, t))

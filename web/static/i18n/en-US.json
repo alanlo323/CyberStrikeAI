@@ -99,7 +99,24 @@
     "noStream": "The server did not return a response stream.",
     "noSheet": "The workbook has no worksheets.",
     "tooManyRows": "The file can contain at most {{count}} data rows.",
-    "readSessionFailed": "Failed to read session:"
+    "readSessionFailed": "Failed to read session:",
+    "serverErrors": {
+      "unsupportedLanguage": "Unsupported output language (choose zh-CN, zh-HK, en-US, ru-RU or ar-SA)",
+      "taskChanged": "The assessment has changed. Refresh and try again.",
+      "restoreArchived": "Restore the assessment from the archive before working on it",
+      "pauseBeforeGuidance": "Pause first, then continue the task with this account before adding guidance",
+      "pauseAndDrain": "Pause first and wait for the current run to finish",
+      "confirmExecutorStopped": "Confirm the previous execution resource has stopped",
+      "confirmUnknownCall": "Review the last tool receipt and confirm the unclear calls were handled",
+      "confirmExecutionState": "Confirm you reviewed the call results and execution resource state",
+      "cleanupInProgress": "The previous run is still cleaning up. Confirm it stopped in tool monitoring first.",
+      "projectArchived": "The project is archived. Restore it before creating a new assessment.",
+      "budgetRemoved": "Deep assessments now run continuously and no longer use a step budget",
+      "guidanceEmpty": "The guidance is empty or too long",
+      "assessmentFinished": "This assessment has finished. Use action=reopen to add guidance and resume it.",
+      "assessmentUnavailable": "The assessment does not exist or you cannot operate it",
+      "workerNoRecursion": "A deep-assessment worker session cannot orchestrate another deep assessment"
+    }
   },
   "header": {
     "title": "CyberStrikeAI",
@@ -3124,7 +3141,6 @@
     "deleteConfirm": "Delete this role?",
     "loadFailed": "Failed to load roles",
     "noDescription": "No description",
-    "defaultRoleDescription": "Default role, no extra user prompt, uses default MCP",
     "noMatchingRoles": "No matching roles",
     "noRoles": "No roles",
     "enabled": "Enabled",
@@ -3182,6 +3198,35 @@
       "enabledHint": "Disabled roles are hidden in the chat role selector.",
       "saved": "Role saved",
       "failed": "Could not save role"
+    },
+    "builtinNames": {
+      "apiSecurityTest": "API security testing",
+      "ctf": "CTF",
+      "webAppScan": "Web application scanning",
+      "webFrameworkTest": "Web framework testing",
+      "binaryAnalysis": "Binary analysis",
+      "cloudSecurityAudit": "Cloud security audit",
+      "informationGathering": "Information gathering",
+      "postExploitation": "Post-exploitation",
+      "containerSecurity": "Container security",
+      "digitalForensics": "Digital forensics",
+      "penetrationTesting": "Penetration testing",
+      "comprehensiveVulnScan": "Comprehensive vulnerability scanning"
+    },
+    "builtinDescriptions": {
+      "default": "Default role, no extra user prompt, uses default MCP",
+      "apiSecurityTest": "API security testing expert focused on API endpoint security checks",
+      "ctf": "CTF expert, strong at solving challenges and exploiting vulnerabilities",
+      "webAppScan": "Web application vulnerability scanning expert, comprehensive web security checks",
+      "webFrameworkTest": "Web framework security testing expert focused on framework vulnerability detection",
+      "binaryAnalysis": "Binary analysis and exploitation expert, strong at reverse engineering and password cracking",
+      "cloudSecurityAudit": "Cloud security audit expert, multi-cloud environment security checks",
+      "informationGathering": "Asset discovery and information gathering expert",
+      "postExploitation": "Post-exploitation expert, persistence and lateral movement",
+      "containerSecurity": "Container and Kubernetes security expert, container environment security checks",
+      "digitalForensics": "Digital forensics and steganalysis expert, file and memory forensics",
+      "penetrationTesting": "Professional penetration testing expert, thorough vulnerability detection",
+      "comprehensiveVulnScan": "Comprehensive vulnerability scanning expert, multiple vulnerability types"
     }
   },
   "skills": {
