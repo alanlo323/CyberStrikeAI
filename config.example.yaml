@@ -687,3 +687,9 @@ operations:
     memory_mib: 1024
     cpus: 1
     pids: 128
+    # 仅当本进程在容器内运行、Docker daemon 在容器外时需要设置：把本进程的
+    # workspace_root_dir 映射为 daemon 能 bind 的路径。留空表示两者同一路径
+    # （直接在宿主机运行）。容器内未设置时任务容器会挂载到空目录，因此
+    # 容器部署启用沙箱必须填写。
+    # Docker Desktop (Windows) 示例：
+    # host_workspace_root: /run/desktop/mnt/host/d/csai-data/workspace

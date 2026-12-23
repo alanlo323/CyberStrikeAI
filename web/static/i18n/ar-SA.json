@@ -7674,7 +7674,15 @@
     "allowColumn": "قائمة السماح الصارمة",
     "rateColumn": "التحكم في المعدّل",
     "isolationColumn": "عزل الحاوية والشبكة",
-    "reviewChanges": "تغيّرت تعريفات MCP الخارجية. راجع الفروق قبل إعادة الموافقة على الخدمات التالية ({{servers}})."
+    "reviewChanges": "تغيّرت تعريفات MCP الخارجية. راجع الفروق قبل إعادة الموافقة على الخدمات التالية ({{servers}}).",
+    "sandboxReason": {
+      "cli_not_installed": "الأمر docker غير موجود داخل هذه الحاوية. استخدم صورة تتضمن Docker CLI.",
+      "socket_not_mounted": "لم تُوصَّل واجهة Docker. اربط /var/run/docker.sock بهذه الحاوية.",
+      "socket_permission_denied": "لا إذن للوصول إلى واجهة Docker. تحقّق من أذونات الواجهة أو من مستخدم الحاوية.",
+      "daemon_unreachable": "تعذّر الوصول إلى خادم Docker. تأكّد من تشغيل Docker على المضيف.",
+      "containerWithoutHostRoot": "يعمل التطبيق داخل حاوية دون host_workspace_root: ستُربط حاويات المهام بمجلد فارغ. اضبط sandbox.host_workspace_root على مسار مساحة العمل على مضيف Docker.",
+      "unknown": "Docker غير متاح. راجع سجل الخدمة لمعرفة السبب."
+    }
   },
   "backup": {
     "title": "النسخ الاحتياطي ونقل البيانات",

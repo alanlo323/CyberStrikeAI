@@ -75,6 +75,29 @@ func (m *Manager) Workspace(owner, conversation string) (string, error) {
 	}
 	return root, nil
 }
+// bindSource maps a workspace path inside this process to the path the Docker
+// daemon must bind. When the app runs on the daemon host these are the same
+// path. When it runs in a container they differ, and passing the container path
+// would make the daemon silently create an empty directory instead of mounting
+// the real workspace.
+func (m *Manager) bindSource(cfg config.SandboxConfig, path string) (string, error) {
+	if cfg.HostWorkspaceRoot == "" {
+		return path, nil
+	}
+	hostRoot := filepath.Clean(cfg.HostWorkspaceRoot)
+	if !filepath.IsAbs(hostRoot) {
+		return "", errors.New("sandbox.host_workspace_root 必须是绝对路径")
+	}
+	rel, e := filepath.Rel(m.root, path)
+	if e != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		return "", errors.New("沙箱工作区超出根目录，无法映射到宿主路径")
+	}
+	if rel == "." {
+		return hostRoot, nil
+	}
+	return filepath.Join(hostRoot, rel), nil
+}
+
 func (m *Manager) Ensure(ctx context.Context, scope, root string) (Instance, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -97,6 +120,16 @@ func (m *Manager) Ensure(ctx context.Context, scope, root string) (Instance, err
 	if e != nil || real != root {
 		return Instance{}, errors.New("沙箱工作区不能包含符号链接")
 	}
+	// The mount source is the daemon-visible path; the mount target and the
+	// working directory stay the in-container path so exec commands resolve the
+	// same workspace they were given.
+	source, e := m.bindSource(cfg, root)
+	if e != nil {
+		return Instance{}, e
+	}
+	if strings.ContainsAny(source, ",\n\r") {
+		return Instance{}, errors.New("沙箱宿主工作区路径无效")
+	}
 	name := "csai-task-" + shortHash(scope)
 	uid := os.Getuid()
 	gid := os.Getgid()
@@ -107,7 +140,7 @@ func (m *Manager) Ensure(ctx context.Context, scope, root string) (Instance, err
 			return Instance{}, e
 		}
 	}
-	args := []string{"run", "--detach", "--name", name, "--label", "csai.managed=task", "--label", "csai.instance=" + m.instance, "--label", "csai.scope=" + shortHash(scope), "--user", fmt.Sprintf("%d:%d", uid, gid), "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--read-only", "--memory", strconv.Itoa(cfg.MemoryMiB) + "m", "--memory-swap", strconv.Itoa(cfg.MemoryMiB) + "m", "--cpus", strconv.FormatFloat(cfg.CPUs, 'f', 2, 64), "--pids-limit", strconv.Itoa(cfg.PIDs), "--network", cfg.Network, "--mount", "type=bind,source=" + root + ",target=" + root, "--tmpfs", "/tmp:rw,nosuid,nodev,size=268435456,mode=1777", "--workdir", root, "--env", "TMPDIR=/tmp", "--env", "HOME=/tmp", "--entrypoint", "/bin/sh", cfg.Image, "-c", "while :; do sleep 3600; done"}
+	args := []string{"run", "--detach", "--name", name, "--label", "csai.managed=task", "--label", "csai.instance=" + m.instance, "--label", "csai.scope=" + shortHash(scope), "--user", fmt.Sprintf("%d:%d", uid, gid), "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--read-only", "--memory", strconv.Itoa(cfg.MemoryMiB) + "m", "--memory-swap", strconv.Itoa(cfg.MemoryMiB) + "m", "--cpus", strconv.FormatFloat(cfg.CPUs, 'f', 2, 64), "--pids-limit", strconv.Itoa(cfg.PIDs), "--network", cfg.Network, "--mount", "type=bind,source=" + source + ",target=" + root, "--tmpfs", "/tmp:rw,nosuid,nodev,size=268435456,mode=1777", "--workdir", root, "--env", "TMPDIR=/tmp", "--env", "HOME=/tmp", "--entrypoint", "/bin/sh", cfg.Image, "-c", "while :; do sleep 3600; done"}
 	out, e := m.run(ctx, args...)
 	if e != nil {
 		return Instance{}, fmt.Errorf("创建沙箱失败（请检查 Docker、镜像和网络配置）: %s", safeDockerError(out))
@@ -230,14 +263,61 @@ func (m *Manager) List() []Instance {
 }
 func (m *Manager) Status(ctx context.Context) map[string]any {
 	out := map[string]any{"enabled": m.Enabled(), "instances": m.List()}
+	if m == nil {
+		out["available"] = false
+		out["reason"] = "sandbox_uninitialized"
+		return out
+	}
 	data, e := m.run(ctx, "version", "--format", "{{json .Server}}")
 	out["available"] = e == nil
 	if e == nil {
 		var v any
 		_ = json.Unmarshal(data, &v)
 		out["server"] = v
+	} else {
+		// Report the reason so the UI can name the fix instead of a bare
+		// "unavailable": a missing CLI, a missing socket and a stopped daemon
+		// have different remedies.
+		out["reason"] = dockerFailureReason(e, data)
+	}
+	cfg := m.config()
+	// An enabled sandbox still fails at task time when the bind source does not
+	// exist on the daemon host. Surface that before a task is started. Reading
+	// the deployment marker directly avoids an import cycle with internal/update.
+	out["host_workspace_root"] = cfg.HostWorkspaceRoot
+	if cfg.Enabled && cfg.HostWorkspaceRoot == "" && containerDeployment() {
+		out["warning"] = "container_mode_without_host_workspace_root"
 	}
 	return out
+}
+
+// containerDeployment reports whether this process runs in container deployment
+// mode, matching the marker internal/update uses.
+func containerDeployment() bool {
+	switch strings.ToLower(strings.TrimSpace(os.Getenv("CYBERSTRIKE_CONTAINER"))) {
+	case "1", "true", "yes", "docker", "container":
+		return true
+	default:
+		return false
+	}
+}
+
+// dockerFailureReason classifies why `docker version` failed so the caller can
+// distinguish a missing CLI from an unreachable daemon.
+func dockerFailureReason(err error, output []byte) string {
+	if errors.Is(err, exec.ErrNotFound) {
+		return "cli_not_installed"
+	}
+	text := strings.ToLower(string(output) + " " + err.Error())
+	switch {
+	case strings.Contains(text, "no such file or directory") && strings.Contains(text, "docker.sock"):
+		return "socket_not_mounted"
+	case strings.Contains(text, "permission denied"):
+		return "socket_permission_denied"
+	case strings.Contains(text, "cannot connect"), strings.Contains(text, "is the docker daemon running"):
+		return "daemon_unreachable"
+	}
+	return "unknown"
 }
 func Confine(root, path string, existing bool) (string, error) {
 	if !filepath.IsAbs(path) {

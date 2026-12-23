@@ -8424,7 +8424,15 @@
     "allowColumn": "Strict allowlist",
     "rateColumn": "Rate controls",
     "isolationColumn": "Container and network isolation",
-    "reviewChanges": "External MCP definitions changed. Review the differences before approving these services again ({{servers}})."
+    "reviewChanges": "External MCP definitions changed. Review the differences before approving these services again ({{servers}}).",
+    "sandboxReason": {
+      "cli_not_installed": "The docker command is missing inside this container. Use an image that ships the Docker CLI.",
+      "socket_not_mounted": "The Docker socket is not mounted. Mount /var/run/docker.sock into this container.",
+      "socket_permission_denied": "Permission denied on the Docker socket. Check the socket permissions or the container user.",
+      "daemon_unreachable": "Cannot reach the Docker daemon. Confirm Docker is running on the host.",
+      "containerWithoutHostRoot": "Running in a container without host_workspace_root: task containers would mount an empty directory. Set sandbox.host_workspace_root to this workspace's path on the Docker host.",
+      "unknown": "Docker is unavailable. Check the service log for the cause."
+    }
   },
   "backup": {
     "title": "Backup & Migration",

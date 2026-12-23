@@ -8424,7 +8424,15 @@
     "allowColumn": "白名單嚴格模式",
     "rateColumn": "節奏治理",
     "isolationColumn": "容器/網絡邊界",
-    "reviewChanges": "外部 MCP 定義發生變化，請在重新批准前複核差異。涉及的服務為 {{servers}}。"
+    "reviewChanges": "外部 MCP 定義發生變化，請在重新批准前複核差異。涉及的服務為 {{servers}}。",
+    "sandboxReason": {
+      "cli_not_installed": "容器內沒有 docker 命令，請使用包含 Docker CLI 的映像。",
+      "socket_not_mounted": "未掛載 Docker socket，請把 /var/run/docker.sock 掛載到本容器。",
+      "socket_permission_denied": "無權訪問 Docker socket，請檢查 socket 權限或容器用戶身份。",
+      "daemon_unreachable": "無法連接 Docker daemon，請確認宿主上的 Docker 正在運行。",
+      "containerWithoutHostRoot": "當前在容器內運行且未設定 host_workspace_root：任務容器會掛載到空目錄。請設定 sandbox.host_workspace_root 為本行程工作區在 Docker 宿主上的路徑。",
+      "unknown": "Docker 不可用，請查看服務日誌瞭解原因。"
+    }
   },
   "backup": {
     "title": "備份與遷移",

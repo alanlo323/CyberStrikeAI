@@ -70,7 +70,18 @@ func (h *ConfigHandler) InitOperations(db *database.DB) error {
 		base = "tmp/workspace"
 	}
 	base, _ = filepath.Abs(base)
-	sb := sandbox.New(base, func() config.SandboxConfig { return store.Config().Sandbox }, db.DBPath())
+	sb := sandbox.New(base, func() config.SandboxConfig {
+		cfg := store.Config().Sandbox
+		// A container deployment cannot know the daemon-side path of its own
+		// workspace at build time, so the compose file declares it. An explicit
+		// setting in config.yaml still wins over the environment.
+		if cfg.HostWorkspaceRoot == "" {
+			if root := strings.TrimSpace(os.Getenv("CYBERSTRIKE_SANDBOX_HOST_ROOT")); root != "" {
+				cfg.HostWorkspaceRoot = root
+			}
+		}
+		return cfg
+	}, db.DBPath())
 	reconcileCtx, stopReconcile := context.WithTimeout(context.Background(), 15*time.Second)
 	defer stopReconcile()
 	if err := sb.Reconcile(reconcileCtx); err != nil {

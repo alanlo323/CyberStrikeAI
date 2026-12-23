@@ -8366,7 +8366,15 @@
     "allowColumn": "Строгий список разрешений",
     "rateColumn": "Контроль частоты",
     "isolationColumn": "Изоляция контейнера и сети",
-    "reviewChanges": "Изменились определения внешних MCP. Перед повторным одобрением проверьте изменения для служб {{servers}}."
+    "reviewChanges": "Изменились определения внешних MCP. Перед повторным одобрением проверьте изменения для служб {{servers}}.",
+    "sandboxReason": {
+      "cli_not_installed": "В контейнере нет команды docker. Используйте образ с Docker CLI.",
+      "socket_not_mounted": "Сокет Docker не подключён. Смонтируйте /var/run/docker.sock в этот контейнер.",
+      "socket_permission_denied": "Нет доступа к сокету Docker. Проверьте права на сокет или пользователя контейнера.",
+      "daemon_unreachable": "Не удаётся подключиться к демону Docker. Убедитесь, что Docker запущен на хосте.",
+      "containerWithoutHostRoot": "Приложение работает в контейнере без host_workspace_root: контейнеры задач смонтируют пустой каталог. Укажите путь рабочей области на хосте Docker в sandbox.host_workspace_root.",
+      "unknown": "Docker недоступен. Причина указана в журнале службы."
+    }
   },
   "backup": {
     "title": "Резервные копии и перенос",

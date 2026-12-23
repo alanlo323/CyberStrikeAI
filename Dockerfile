@@ -19,6 +19,38 @@ ARG NODE_IMAGE=node:22-bookworm-slim
 ARG GO_IMAGE=golang:1.26-bookworm
 ARG SLIM_BASE_IMAGE=debian:bookworm-slim
 ARG KALI_BASE_IMAGE=kalilinux/kali-rolling
+ARG DOCKER_CLI_VERSION=29.9.3
+
+# ------------------------------------------------------------------------------
+# Stage 0: Docker CLI (static binary) for the optional task-container backend.
+#
+# The sandbox backend shells out to `docker` to create and exec into task
+# containers. Shipping the CLI lets a deployment opt into that by mounting the
+# daemon socket; without the socket the CLI is inert and nothing changes.
+# ------------------------------------------------------------------------------
+FROM ${SLIM_BASE_IMAGE} AS docker-cli
+
+ARG DOCKER_CLI_VERSION
+ARG TARGETARCH
+
+# Download directory names differ from Docker's architecture names:
+# x86_64 and aarch64 are the archive paths, not amd64/arm64.
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates \
+    && arch="$(uname -m)" \
+    && case "${arch}" in \
+         x86_64|amd64) arch=x86_64 ;; \
+         aarch64|arm64) arch=aarch64 ;; \
+         armv7l) arch=armhf ;; \
+         ppc64le|s390x) ;; \
+         *) echo "[docker-cli] unsupported machine '${arch}', defaulting to x86_64"; arch=x86_64 ;; \
+       esac \
+    && echo "[docker-cli] downloading ${arch} ${DOCKER_CLI_VERSION}" \
+    && curl -fsSL "https://download.docker.com/linux/static/stable/${arch}/docker-${DOCKER_CLI_VERSION}.tgz" \
+        -o /tmp/docker.tgz \
+    && tar -xzf /tmp/docker.tgz -C /tmp \
+    && install -m 0755 /tmp/docker/docker /usr/local/bin/docker \
+    && rm -rf /tmp/docker /tmp/docker.tgz \
+    && /usr/local/bin/docker --version
 
 # ------------------------------------------------------------------------------
 # Stage 1: Node.js 22 runtime provider (>= 22.19 required by Pi 1.10.0)
@@ -135,6 +167,9 @@ RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm && \
     ln -s /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx && \
     node -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a>22||(a===22&&b>=19)?0:1)'
 
+# Docker CLI for the optional task-container backend (needs a mounted socket).
+COPY --from=docker-cli /usr/local/bin/docker /usr/local/bin/docker
+
 COPY requirements.txt /tmp/requirements.txt
 RUN python3 -m venv "${VIRTUAL_ENV}" && \
     "${VIRTUAL_ENV}/bin/pip" install --no-cache-dir --index-url "${PIP_INDEX_URL}" --upgrade pip && \
@@ -178,6 +213,10 @@ FROM ${KALI_BASE_IMAGE} AS kali
 ARG PIP_INDEX_URL=https://pypi.org/simple
 ARG KALI_EXTRA_PACKAGES=""
 ARG VCS_REF=""
+# Kali's default mirror list includes regional mirrors that are intermittently
+# unreachable from some networks, which aborts the whole apt install. Pinning a
+# mirror keeps the build reproducible; override with --build-arg when needed.
+ARG KALI_MIRROR=http://kali.download/kali
 
 ENV DEBIAN_FRONTEND=noninteractive \
     TZ=Asia/Shanghai \
@@ -188,7 +227,8 @@ ENV DEBIAN_FRONTEND=noninteractive \
     VIRTUAL_ENV=/opt/cyberstrike/venv \
     PATH="/opt/cyberstrike/venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN printf 'deb %s kali-rolling main contrib non-free non-free-firmware\n' "${KALI_MIRROR}" > /etc/apt/sources.list && \
+    apt-get update && apt-get install -y --no-install-recommends \
         bash \
         binutils \
         ca-certificates \
@@ -260,6 +300,9 @@ COPY --from=node-runtime /usr/local/lib/node_modules /usr/local/lib/node_modules
 RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm && \
     ln -s /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx && \
     node -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a>22||(a===22&&b>=19)?0:1)'
+
+# Docker CLI for the optional task-container backend (needs a mounted socket).
+COPY --from=docker-cli /usr/local/bin/docker /usr/local/bin/docker
 
 COPY requirements.txt /tmp/requirements.txt
 RUN python3 -m venv "${VIRTUAL_ENV}" && \

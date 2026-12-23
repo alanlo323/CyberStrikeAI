@@ -29,6 +29,9 @@ services:
       TZ: ${TZ:-Asia/Hong_Kong}
       # Plain HTTP behind the tunnel; Cloudflare terminates TLS at the edge.
       CYBERSTRIKE_HTTP: "true"
+      # Session workspaces must live on a volume the daemon can also bind. The
+      # task-container backend mounts them into per-task containers.
+      CYBERSTRIKE_SANDBOX_HOST_ROOT: ${CSAI_SANDBOX_HOST_ROOT:-}
     volumes:
       - ${CSAI_DATA_DIR:-./docker-data}/config:/app/config
       - ${CSAI_DATA_DIR:-./docker-data}/data:/app/data
@@ -36,6 +39,15 @@ services:
       - ${CSAI_DATA_DIR:-./docker-data}/log:/app/log
       - ${CSAI_DATA_DIR:-./docker-data}/tmp:/app/tmp
       - ${CSAI_DATA_DIR:-./docker-data}/knowledge_base:/app/knowledge_base
+      # Session workspaces for the task-container backend, kept separate from
+      # /app/tmp so the daemon-side path stays stable across image upgrades.
+      - ${CSAI_DATA_DIR:-./docker-data}/workspace:/app/workspace
+      # Task containers are created through the host daemon, so the CLI needs
+      # the socket. SECURITY: this grants the container host-level control —
+      # anyone who can change settings or run tools can start privileged
+      # containers. Keep Cloudflare Access in front, and remove this mount when
+      # the task-container backend is not in use.
+      - /var/run/docker.sock:/var/run/docker.sock
     extra_hosts:
       - "host.docker.internal:host-gateway"
     cap_add:

@@ -88,6 +88,30 @@
 
 单条命令超时或取消仅终止容器内对应执行进程（保留当前会话容器与 `/tmp`），任务结束或整体取消时删除受管容器；启动在数据库实例锁内核对并清理本安装遗留容器（Docker 离线时仅记录告警，不阻塞主服务启动），使用安装标签隔离不同实例。Docker 或镜像不可用时任务明确失败，不静默退回宿主执行。容器覆盖 Agent 的本地文件（`skills/` 只读）、Shell 和 YAML 命令；独立外部 MCP 服务与管理员维护终端不自动迁入容器。
 
+### 在 Docker 内运行时的路径映射
+
+任务容器由 Docker daemon 创建，`--mount` 的 **source 必须是 daemon 看得见的路径**。当 CyberStrikeAI 自身也运行在容器里（容器外有独立 daemon），容器内的 `/app/workspace` 在 daemon 宿主上并不存在，直接挂载会让 daemon 静默建立空目录，任务容器因此看不到会话工作区。
+
+- `operations.sandbox.host_workspace_root`：把本进程的工作区根映射为 daemon 侧路径。留空表示两者同一路径（直接跑在宿主上）。
+- 也可用环境变量 `CYBERSTRIKE_SANDBOX_HOST_ROOT` 声明，便于 compose 注入；`config.yaml` 中的显式设置优先。
+- `agent.workspace_root_dir` 必须指向同一个卷，否则映射后的相对路径对不上。
+
+Docker Desktop（Windows）示例：
+
+```yaml
+agent:
+  workspace_root_dir: /app/workspace
+operations:
+  sandbox:
+    enabled: true
+    image: cyberstrike-ai:kali
+    host_workspace_root: /run/desktop/mnt/host/d/csai-data/workspace
+```
+
+容器内运行时还需要 Docker CLI 与 daemon socket。挂载 `/var/run/docker.sock` 会让该容器获得宿主级控制权（可创建特权容器、挂载宿主根目录），只在需要任务容器时启用，并保留外层访问控制。
+
+`GET /api/config/operations/sandbox` 在不可用时返回 `reason`（`cli_not_installed` / `socket_not_mounted` / `socket_permission_denied` / `daemon_unreachable`），并在容器部署缺少 `host_workspace_root` 时返回 `warning: container_mode_without_host_workspace_root`。
+
 ## 备份恢复
 
 备份包含当前配置的 data、独立知识库数据库、Pi 会话、工作区、知识库、技能、角色、Agent 定义、上传、C2 产物、兼容 checkpoint 及 reduction 目录。SQLite 使用 `VACUUM INTO` 快照，跳过 WAL/SHM、实例锁、符号链接、特殊文件以及本地明文 `data/secret.key`。每个普通文件均有大小和 SHA-256 清单。**备份归档强制使用独立口令加密**（Argon2id 派生密钥 + 流式分块 AES-256-GCM，输出 `.csai-backup`，防止备份文件落地后明文泄露 `config.yaml` 与业务数据）。无论使用外部 `CSAI_SECRET_KEY` 还是本地 `data/secret.key`，主密钥均**绝不打包进备份**，仅记录 SHA-256 指纹并在离线恢复时校验。

@@ -7,6 +7,22 @@ import { useResource } from '../../../components/hooks';
 import { ErrorBanner, SectionCard, toastSuccess } from '../../../components/ui';
 import { LoadingBlock, PermissionBanner } from './common';
 
+// Fallback copy for each status reason, used when a catalog key is missing.
+function sandboxReasonText(reason) {
+    switch (reason) {
+        case 'cli_not_installed':
+            return '容器内没有 docker 命令。请使用包含 Docker CLI 的镜像。';
+        case 'socket_not_mounted':
+            return '未挂载 Docker socket。请把 /var/run/docker.sock 挂载到本容器。';
+        case 'socket_permission_denied':
+            return '无权访问 Docker socket。请检查 socket 权限或容器用户身份。';
+        case 'daemon_unreachable':
+            return '无法连接 Docker daemon。请确认宿主上的 Docker 正在运行。';
+        default:
+            return 'Docker 不可用，请查看服务日志了解原因。';
+    }
+}
+
 export default function OperationsSection() {
     const t = useT();
     const { hasPermission } = useAuth();
@@ -113,11 +129,24 @@ export default function OperationsSection() {
                 {t('operations.checkSandbox', null, '检查 Docker 与运行容器')}
             </Button>
             {status && (
-                <Typography.Paragraph>
-                    {status.available ? t('operations.dockerAvailable', null, 'Docker 可用') : t('operations.dockerUnavailable', null, 'Docker 不可用')}
-                    {' · '}
-                    {t('operations.managedContainers', { count: status.instances?.length || 0 }, `当前受管容器 ${status.instances?.length || 0} 个`)}
-                </Typography.Paragraph>
+                <>
+                    <Typography.Paragraph>
+                        {status.available ? t('operations.dockerAvailable', null, 'Docker 可用') : t('operations.dockerUnavailable', null, 'Docker 不可用')}
+                        {' · '}
+                        {t('operations.managedContainers', { count: status.instances?.length || 0 }, `当前受管容器 ${status.instances?.length || 0} 个`)}
+                    </Typography.Paragraph>
+                    {/* Name the remedy instead of leaving a bare "unavailable". */}
+                    {!status.available && status.reason && (
+                        <Typography.Paragraph type="warning">
+                            {t('operations.sandboxReason.' + status.reason, null, sandboxReasonText(status.reason))}
+                        </Typography.Paragraph>
+                    )}
+                    {status.warning === 'container_mode_without_host_workspace_root' && (
+                        <Typography.Paragraph type="warning">
+                            {t('operations.sandboxReason.containerWithoutHostRoot', null, '当前在容器内运行且未设置 host_workspace_root：任务容器会挂载到空目录。请设置 sandbox.host_workspace_root 为本进程工作区在 Docker 宿主上的路径。')}
+                        </Typography.Paragraph>
+                    )}
+                </>
             )}
         </SectionCard>
         <SectionCard

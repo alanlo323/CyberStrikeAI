@@ -15,6 +15,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"sync"
@@ -156,6 +157,10 @@ func Validate(c config.OperationsConfig) error {
 	}
 	if !regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9_./:@-]{0,240}$`).MatchString(c.Sandbox.Image) || !regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,100}$`).MatchString(c.Sandbox.Network) {
 		return errors.New("沙箱镜像或网络名称无效")
+	}
+	// A relative host workspace root cannot identify the daemon's mount source.
+	if root := c.Sandbox.HostWorkspaceRoot; root != "" && (!filepath.IsAbs(root) || strings.ContainsAny(root, ",\n\r")) {
+		return errors.New("沙箱宿主工作区必须是绝对路径")
 	}
 	if c.Sandbox.Network == "host" || c.Sandbox.Network == "container" {
 		return errors.New("禁止共享宿主或其他容器网络")
